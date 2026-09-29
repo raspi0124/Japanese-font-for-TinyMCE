@@ -49,4 +49,4 @@
 - Lite・CDN・ヘッダー／フッター設定の読み込み処理を修正しました。
 - ブロックエディター対応を無効にしても、既存記事のフォントを表示するようにしました。
 
-以前のバージョンは [GitHub Releases](https://github.com/raspi0124/Japanese-font-for-TinyMCE/releases) を参照してください。
+初回のbeta-1から4.30までの変更履歴は [readme.txt](readme.txt) に収録しています。
