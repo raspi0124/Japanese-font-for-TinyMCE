@@ -27,7 +27,6 @@ function tinyjpfont_options_page() {
     <div class="wrap tinyjpfont-settings">
     <h1>Japanese Font for WordPress</h1>
     <?php if (isset($_GET['settings-updated'])) { ?><div class="notice notice-success"><p><?php esc_html_e('設定を保存しました。','japanese-font-for-tinymce'); ?></p></div><?php } ?>
-    <?php tinyjpfont_settings_news(); ?>
     <form method="post">
     <?php wp_nonce_field('tinyjpfont_settings_action'); ?>
     <table class="form-table" role="presentation"><tbody>

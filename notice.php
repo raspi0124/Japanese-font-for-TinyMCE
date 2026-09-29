@@ -1,6 +1,6 @@
 <?php
 if (!defined('ABSPATH')) { exit; }
-// Existing dismiss metadata is retained; no recurring upgrade notices are added.
+// Retain dismissal metadata for notices from earlier releases.
 function tinyjpfont_notice_dismiss_url($id) { return wp_nonce_url(add_query_arg($id,'true',remove_query_arg($id)), 'tinyjpfont_dismiss_'.$id); }
 add_action('admin_init', function () {
     if (!is_user_logged_in()) { return; }
@@ -8,21 +8,40 @@ add_action('admin_init', function () {
     foreach ($ids as $query=>$meta) { if (isset($_GET[$query]) && check_admin_referer('tinyjpfont_dismiss_'.$query)) { update_user_meta(get_current_user_id(),$meta,'true'); } }
 });
 
-/** Keep release guidance on the plugin settings page, without recurring dashboard notices. */
+/** One dismissible announcement per user for the 5.00 release series. */
+function tinyjpfont_show_upgrade_notice() {
+    return current_user_can('manage_options') && !get_user_meta(get_current_user_id(), 'tinyjpfont_500_notice_dismissed', true);
+}
+add_action('admin_post_tinyjpfont_dismiss_upgrade', function () {
+    if (!current_user_can('manage_options')) { wp_die(esc_html__('You are not allowed to change these settings.', 'japanese-font-for-tinymce'), '', array('response' => 403)); }
+    check_admin_referer('tinyjpfont_dismiss_upgrade');
+    update_user_meta(get_current_user_id(), 'tinyjpfont_500_notice_dismissed', '1');
+    wp_safe_redirect(wp_get_referer() ? wp_get_referer() : admin_url());
+    exit;
+});
+add_action('admin_enqueue_scripts', function () {
+    if (tinyjpfont_show_upgrade_notice()) {
+        wp_enqueue_style('tinyjpfont-notice', plugins_url('assets/notice.css', __FILE__), array(), JapaneseFontTinyMCE::VERSION);
+    }
+});
+add_action('admin_notices', 'tinyjpfont_settings_news');
 function tinyjpfont_settings_news() {
-    if (!current_user_can('manage_options')) { return; }
+    if (!tinyjpfont_show_upgrade_notice()) { return; }
     ?>
-    <div class="notice notice-info inline tinyjpfont-news">
-    <p><strong><?php esc_html_e('5.00系の主な変更（4.30から）','japanese-font-for-tinymce'); ?></strong></p>
+    <div class="notice notice-info tinyjpfont-news">
+    <p><strong><?php printf(esc_html__('Japanese Font for WordPress %s（開発版）のお知らせ','japanese-font-for-tinymce'), esc_html(JapaneseFontTinyMCE::VERSION)); ?></strong></p>
     <ul class="tinyjpfont-news-list">
-    <li><?php esc_html_e('フォント配信を復旧し、Lite／CDN／ヘッダー・フッター設定の不具合を修正。','japanese-font-for-tinymce'); ?></li>
-    <li><?php esc_html_e('WordPress標準のフォント選択とFont Libraryに対応。必要な書体をサイトに保存して配信できます。','japanese-font-for-tinymce'); ?></li>
-    <li><?php esc_html_e('ブロックエディタ・Classic Editorの編集・保存を修正し、ブロックテーマや他プラグインとの連携を改善。','japanese-font-for-tinymce'); ?></li>
-    <li><?php esc_html_e('配信診断を追加し、入力検証と依存関係を見直し。旧バージョンを含む5環境で動作を確認。','japanese-font-for-tinymce'); ?></li>
-    <li><?php esc_html_e('既存記事と保存済み設定を引き継ぎ、従来の設定画面・独自ブロック・書式ボタンも維持。','japanese-font-for-tinymce'); ?></li>
-    <li><?php esc_html_e('ブロックエディタ対応は、設定未保存の場合のみ初期状態で有効化。','japanese-font-for-tinymce'); ?></li>
+    <li><?php esc_html_e('フォント配信先を変更し、日本語フォントを読み込めない問題に対応しました。','japanese-font-for-tinymce'); ?></li>
+    <li><?php esc_html_e('対応するWordPressでは、段落や見出しの標準のフォント選択から日本語フォントを選べます。フォントライブラリからサイトに保存することもできます（任意）。','japanese-font-for-tinymce'); ?></li>
+    <li><?php esc_html_e('ブロックエディターやClassic Editorで、書式の変更・保存時に起きる不具合を修正しました。従来の設定画面・独自ブロック・書式ボタンは引き続き使えます。','japanese-font-for-tinymce'); ?></li>
+    <li><?php esc_html_e('保存済みの設定は引き継ぎます。ブロックエディター対応は、この設定をまだ保存していないサイトで初期状態が有効になります。','japanese-font-for-tinymce'); ?></li>
     </ul>
-    <p><a href="<?php echo esc_url(plugins_url('readme.txt', __FILE__)); ?>"><?php esc_html_e('変更履歴を読む（readme.txt）','japanese-font-for-tinymce'); ?></a></p>
+    <p><a href="<?php echo esc_url(admin_url('admin.php?page=tinyjpfont')); ?>"><?php esc_html_e('フォントの設定','japanese-font-for-tinymce'); ?></a> · <a href="<?php echo esc_url(plugins_url('readme.txt', __FILE__)); ?>"><?php esc_html_e('変更履歴','japanese-font-for-tinymce'); ?></a></p>
+    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+    <input type="hidden" name="action" value="tinyjpfont_dismiss_upgrade">
+    <?php wp_nonce_field('tinyjpfont_dismiss_upgrade'); ?>
+    <p><button type="submit" class="button-link"><?php esc_html_e('このお知らせを閉じる','japanese-font-for-tinymce'); ?></button></p>
+    </form>
     </div>
     <?php
 }
