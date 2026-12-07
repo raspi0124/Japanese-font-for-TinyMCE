@@ -1,4 +1,4 @@
-// Apply -> publish -> view logged out. Env: SITE, OUT, LABEL, PART=classic|block, LEGACY=<post id>
+// Apply -> publish -> view logged out; Classic also checks #_wpnonce uniqueness and autosave. Env: SITE, OUT, LABEL, PART=classic|block, LEGACY=<post id>
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 const { SITE = 'http://localhost:8890', OUT = '/out', LABEL = 'x', PART = 'classic', LEGACY = '' } = process.env;
@@ -16,7 +16,6 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${LABEL}-${name}.pn
 async function front(id, name) {
   const c = await browser.newContext({ viewport: { width: 1000, height: 700 } }); const f = await c.newPage(); watch(f);
   const fontResponses = []; f.on('response', r => { if (/\.(woff2?|ttf|otf)(\?|$)/i.test(r.url())) fontResponses.push(r.status() + ' ' + r.url()); });
-  const sheets = [];
   await f.goto(`${SITE}/?p=${id}`, { waitUntil: 'load' }); await f.waitForTimeout(6000);
   await f.evaluate(() => document.fonts.ready);
   const cdp = await c.newCDPSession(f); await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
@@ -33,7 +32,7 @@ async function front(id, name) {
     const info = await f.locator(`[data-probe="${i}"]`).evaluate(e => ({ tag: e.tagName.toLowerCase(), cls: e.className, text: e.textContent.slice(0, 24), computed: getComputedStyle(e).fontFamily }));
     texts.push({ ...info, used });
   }
-  sheets.push(...await f.evaluate(() => [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href).filter(h => /addfont|font-css|fonts\.raspi/.test(h))));
+  const sheets = await f.evaluate(() => [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href).filter(h => /addfont|font-css|fonts\.raspi/.test(h)));
   await shot(f, name); await c.close();
   return { postId: id, texts, fontResponses, sheets };
 }
@@ -55,7 +54,11 @@ if (PART === 'classic') {
     if (i === 0) { result.menu = (await menu.locator('.mce-text').allTextContents()).slice(-10); await menu.locator('.mce-text').last().scrollIntoViewIfNeeded(); await shot(p, 'classic-fontmenu'); }
     await menu.locator('.mce-text').getByText(pick[i], { exact: true }).click();
   }
-  await p.waitForTimeout(3000);
+  result.nonceFields = await p.evaluate(() => document.querySelectorAll('[id=_wpnonce]').length);
+  await p.evaluate(() => wp.autosave.server.triggerSave());
+  await p.waitForTimeout(6000);
+  result.autosave = (await p.locator('#post-status-info').innerText()).replace(/\s+/g, ' ').trim();
+  result.autosaveOk = /Draft saved/.test(result.autosave);
   result.editorHtml = await p.evaluate(() => tinymce.activeEditor.getContent());
   await shot(p, 'classic-editor');
   await p.click('#content-html'); await p.waitForTimeout(500);
@@ -114,3 +117,4 @@ result.pageErrors = [...new Set(result.pageErrors)]; result.http4xx = [...new Se
 fs.writeFileSync(`${OUT}/${LABEL}-${PART}.json`, JSON.stringify(result, null, 2));
 console.log(JSON.stringify(result, null, 1));
 await browser.close();
+if (result.autosaveOk === false) { console.error('FAIL: Classic autosave did not succeed (' + result.autosave + '; #_wpnonce x' + result.nonceFields + ')'); process.exit(1); }
