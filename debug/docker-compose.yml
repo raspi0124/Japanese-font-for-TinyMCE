@@ -29,7 +29,8 @@ services:
         define('FS_METHOD', 'direct');
     volumes:
       - wpdata:/var/www/html
-      - ..:/var/www/html/wp-content/plugins/japanese-font-for-tinymce
+      - ${PLUGIN_DIR:-..}:/var/www/html/wp-content/plugins/japanese-font-for-tinymce
+      - ./uploads.ini:/usr/local/etc/php/conf.d/zz-uploads.ini:ro
   cli:
     image: wordpress:cli
     profiles: [tools]
