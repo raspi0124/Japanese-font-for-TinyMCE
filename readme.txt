@@ -53,12 +53,20 @@ The complete Japanese fonts can be nearly 12 MB per file. Set both PHP upload_ma
 = What happens if delivery is unavailable? =
 Text uses fallback fonts and remains readable. Use the settings page's explicit delivery check to load and inspect one selected font.
 
+= How large is the font download? =
+Each Noto Sans Japanese file is about 11 MB. Visitors download it on pages that use it, which is every page when it is the site-wide font. In the Classic Editor, the person editing downloads it while Noto Sans Japanese is the default editor font (the initial setting).
+
+= Can I go back to 4.30? =
+Settings and posts remain, but fonts chosen with the standard font selector are not displayed in 4.30. Japanese font blocks saved again with 5.00 may be shown as invalid in the 4.30 editor.
+
 = What is retained when the plugin is deleted? =
 Settings, posts, and fonts installed through WordPress remain. Reactivation can reuse the settings.
 
 == External service and privacy ==
 
 Font files and optionally CSS are requested from https://fonts.raspi0124.dev/, operated for this plugin using Cloudflare R2. As with any remote asset request, the delivery service receives ordinary request data such as the visitor's IP address. This plugin does not send post content or settings to the service. Fonts explicitly installed through Font Library are delivered by your own site.
+
+If your site sets a Content-Security-Policy, allow https://fonts.raspi0124.dev in font-src (and also in style-src when CDN mode is on).
 
 == Changelog ==
 
@@ -68,11 +76,18 @@ Font files and optionally CSS are requested from https://fonts.raspi0124.dev/, o
 * 対応するWordPressで、段落・見出し・ボタンなどの標準フォント選択に日本語フォントを追加しました。フォントライブラリから必要な書体をサイトにインストールすることもできます（任意）。
 * ブロックエディターの書式ボタンと独自ブロックの保存処理を修正しました。太字・リンク・改行を保ったまま編集でき、独自ブロックを標準の段落に変換する操作も追加しました。
 * Classic Editorのフォント選択とテキスト編集用ボタンを修正しました。他のプラグインが追加したフォント候補や、Advanced Editor Toolsのツールバー配置を引き継ぎます。
-* ブロックテーマでのフォント読み込みと、全体フォントの適用を修正しました。個別に指定した書体を優先します。
+* ブロックテーマでのフォント読み込みと、全体フォントの適用を修正しました。全体フォントは見出し・ボタン・サイト名にも適用されます。個別に書体を指定した箇所はそのままです。
 * 管理画面に意図しないフォントが適用される問題を修正し、設定画面にフォントの読み込みを確認する機能を追加しました。
 * ブロックエディター対応の初期設定を有効にしました。この設定をまだ保存していないサイトが対象で、保存済みの有効・無効設定は変更しません。
 
+更新後はページキャッシュを削除してください。
+
 従来の設定画面・独自ブロック・書式ボタンは引き続き利用できます。既存記事を一括で書き換える必要はありません。新しいフォント機能がないWordPressでは従来の操作を利用できます。プラグインを削除しても、設定・投稿・インストール済みフォントは残ります。
+
+= 未公開 =
+
+* 旧独自ブロックを保存し直すと追加CSSクラスなどが消える問題を修正しました。指定していたクラスは表示に反映されるようになります。
+* 旧独自ブロックがテーマの指定する書体で表示されることがある問題を修正しました。
 
 = 5.00-dev.8 =
 
