@@ -18,6 +18,8 @@ node verification/settings-classic.mjs
 python3 verification/delivery.py
 ```
 
+After updating these scripts in an existing checkout, run `python3 verification/setup.py` again: downloads that are already present are skipped and `.verification/compose.json` is rewritten with the project name (`tinyjpfont-matrix`). To isolate a second checkout, set `COMPOSE_PROJECT_NAME` for every command. Ports 8891-8895 are shared, so two matrices cannot run at the same time.
+
 Run the settings/Classic matrix separately from editor tests because it changes site options. Browser tests create their own legacy-format posts. They enable JavaScript and perform real toolbar interactions before saving/reloading; Chromium's platform-font API identifies the fonts actually used for glyphs.
 
 `font-rendering.mjs` checks Chromium, Firefox and WebKit. The verified browser image is `mcr.microsoft.com/playwright:v1.61.1-noble@sha256:5b8f294aff9041b7191c34a4bab3ac270157a28774d4b0660e9743297b697e48`. Run it with the test workspace and Node modules mounted and host networking so it can access the loopback sites. The host must provide the browser libraries when running outside that image.
