@@ -11,8 +11,8 @@ try { for(const site of JSON.parse(fs.readFileSync('.verification/matrix.json'))
  await p.goto('http://localhost:'+site.port+'/wp-admin/admin.php?page=tinyjpfont');
  const news=p.locator('.tinyjpfont-news');assert.equal(await news.count(),1);
  const text=await news.innerText();assert.ok(text.includes('開発版'));assert.ok(text.includes('フォントライブラリ'));assert.ok(text.includes('保存済みの設定'));
- const response=await p.request.get(await news.locator('a[href$="readme.txt"]').getAttribute('href'));assert.equal(response.status(),200);assert.ok((await response.text()).includes('= 5.00-dev.7 ='));
+ const response=await p.request.get(await news.locator('a[href$="readme.txt"]').getAttribute('href'));assert.equal(response.status(),200);assert.ok((await response.text()).includes('= 5.00-dev.8 ='));
  await p.screenshot({path:out+'/'+site.name+'-settings.png',fullPage:true});assert.deepEqual(errors,[]);
- const lint=execFileSync('docker',['compose','-p','tinyjpfont-matrix','-f','.verification/compose.json','exec','-T',site.name,'php','-l','/var/www/html/wp-content/plugins/japanese-font-for-tinymce/notice.php'],{encoding:'utf8'});assert.ok(lint.includes('No syntax errors'));
+ const lint=execFileSync('docker',['compose','-f','.verification/compose.json','exec','-T',site.name,'php','-l','/var/www/html/wp-content/plugins/japanese-font-for-tinymce/notice.php'],{encoding:'utf8'});assert.ok(lint.includes('No syntax errors'));
  rows.push({site:site.name,notice:true,changelogLink:200,pageErrors:errors,phpSyntax:'PASS'});await p.close();console.log(site.name,'PASS');
 }}finally{await browser.close();fs.writeFileSync(out+'/news.json',JSON.stringify(rows,null,2));}
