@@ -14,7 +14,7 @@ function tinyjpfont_show_upgrade_notice() {
 }
 add_action('admin_post_tinyjpfont_dismiss_upgrade', function () {
     if (!current_user_can('manage_options')) { wp_die(esc_html__('You are not allowed to change these settings.', 'japanese-font-for-tinymce'), '', array('response' => 403)); }
-    check_admin_referer('tinyjpfont_dismiss_upgrade');
+    check_admin_referer('tinyjpfont_dismiss_upgrade', 'tinyjpfont_nonce');
     update_user_meta(get_current_user_id(), 'tinyjpfont_500_notice_dismissed', '1');
     wp_safe_redirect(wp_get_referer() ? wp_get_referer() : admin_url());
     exit;
@@ -39,7 +39,7 @@ function tinyjpfont_settings_news() {
     <p><a href="<?php echo esc_url(admin_url('admin.php?page=tinyjpfont')); ?>"><?php esc_html_e('フォントの設定','japanese-font-for-tinymce'); ?></a> · <a href="<?php echo esc_url(plugins_url('readme.txt', __FILE__)); ?>"><?php esc_html_e('変更履歴','japanese-font-for-tinymce'); ?></a></p>
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
     <input type="hidden" name="action" value="tinyjpfont_dismiss_upgrade">
-    <?php wp_nonce_field('tinyjpfont_dismiss_upgrade'); ?>
+    <?php wp_nonce_field('tinyjpfont_dismiss_upgrade', 'tinyjpfont_nonce'); ?>
     <p><button type="submit" class="button-link"><?php esc_html_e('このお知らせを閉じる','japanese-font-for-tinymce'); ?></button></p>
     </form>
     </div>
