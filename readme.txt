@@ -31,7 +31,7 @@ Development takes place on GitHub. Please report bugs or request additional font
 
 1. Upload the plugin ZIP through Plugins > Add New and activate it.
 2. Open the existing Japanese Font for WordPress settings menu.
-3. Block editor support is enabled when no preference has been saved. A previously saved disabled preference remains disabled; you can change it on the settings page.
+3. Block editor support is enabled by default. Updating from 4.x turns it on once, even if it was saved as disabled. If you disable it on the settings page afterwards, it stays disabled.
 4. In Advanced Editor Tools, add Font Family and Font Sizes to your toolbar if they are not already present.
 
 On supported blocks, reveal Font/Font family through the Typography options menu if it is hidden. The Font Library collection is available through WordPress font management; its location depends on the WordPress version and theme. Installing fonts is optional.
@@ -57,7 +57,7 @@ Text uses fallback fonts and remains readable. Use the settings page's explicit 
 Each Noto Sans Japanese file is about 11 MB. Visitors download it on pages that use it, which is every page when it is the site-wide font. In the Classic Editor, the person editing downloads it while Noto Sans Japanese is the default editor font (the initial setting).
 
 = Can I go back to 4.30? =
-Settings and posts remain, but fonts chosen with the standard font selector are not displayed in 4.30. Japanese font blocks saved again with 5.00 may be shown as invalid in the 4.30 editor.
+Settings and posts remain, but fonts chosen with the standard font selector are not displayed in 4.30. Japanese font blocks saved again with 5.00 may be shown as invalid in the 4.30 editor. Block editor support stays enabled if 5.00 turned it on.
 
 = What is retained when the plugin is deleted? =
 Settings, posts, and fonts installed through WordPress remain. Reactivation can reuse the settings.
@@ -78,7 +78,7 @@ If your site sets a Content-Security-Policy, allow https://fonts.raspi0124.dev i
 * Classic Editorのフォント選択とテキスト編集用ボタンを修正しました。他のプラグインが追加したフォント候補や、Advanced Editor Toolsのツールバー配置を引き継ぎます。
 * ブロックテーマでのフォント読み込みと、全体フォントの適用を修正しました。全体フォントは見出し・ボタン・サイト名にも適用されます。個別に書体を指定した箇所はそのままです。
 * 管理画面に意図しないフォントが適用される問題を修正し、設定画面にフォントの読み込みを確認する機能を追加しました。
-* ブロックエディター対応の初期設定を有効にしました。この設定をまだ保存していないサイトが対象で、保存済みの有効・無効設定は変更しません。
+* ブロックエディター対応の初期設定を有効にしました。4.xから更新したサイトでは、無効にしていた場合も一度だけ有効にします。使わない場合は設定画面で無効にでき、無効にした設定はその後も維持します。
 
 更新後はページキャッシュを削除してください。
 
@@ -86,6 +86,7 @@ If your site sets a Content-Security-Policy, allow https://fonts.raspi0124.dev i
 
 = 未公開 =
 
+* 4.xから更新したサイトで、ブロックエディター対応を一度だけ有効にするようにしました。開発版で無効にしていた場合も、一度だけ有効になります。
 * 旧独自ブロックを保存し直すと追加CSSクラスなどが消える問題を修正しました。指定していたクラスは表示に反映されるようになります。
 * 旧独自ブロックがテーマの指定する書体で表示されることがある問題を修正しました。
 

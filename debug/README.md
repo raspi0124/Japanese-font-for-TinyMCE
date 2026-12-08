@@ -21,9 +21,10 @@ WordPress 7.1.5 (PHP 8.3) + MariaDB + Classic Editor on loopback, plugin bind-mo
 (Chromium platform fonts), 4xx responses, page errors; Classic also reports `#_wpnonce` count and the autosave result.
 
 ## Reproducing "update from 4.30" (unsaved options)
-Fresh `setup.sh` leaves `tinyjpfont_*` unset unless `GUTENBERG` is given. To get back to "never saved":
+Fresh `setup.sh` leaves `tinyjpfont_*` unset, except `tinyjpfont_gutenberg` and its one-time marker, which the plugin writes
+on first load. To get back to "never saved" (the next load turns block editor support on again):
 
-    docker compose -f debug/docker-compose.yml run --rm cli option delete tinyjpfont_gutenberg tinyjpfont_head tinyjpfont_check_cdn tinyjpfont_select
+    docker compose -f debug/docker-compose.yml run --rm cli option delete tinyjpfont_gutenberg tinyjpfont_gutenberg_migrated tinyjpfont_head tinyjpfont_check_cdn tinyjpfont_select
 
 To simulate a saved footer setting: `... cli option update tinyjpfont_head 1`.
 `legacy` is recreated by `setup.sh` if missing; recreate by hand with

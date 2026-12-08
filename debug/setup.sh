@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Provision WordPress + Classic Editor + the plugin + one legacy-block post. Idempotent.
 # Env (saved to debug/.env and reused; explicit env wins): WP_IMAGE WP_PORT PLUGIN_DIR COMPOSE_PROJECT_NAME UPLOADS_INI
-# GUTENBERG=1 sets the block-editor option (needed for 4.30; 5.00 enables it by default when unset).
+# GUTENBERG=1 sets the block-editor option (needed for 4.30; 5.00 enables it when unset, and once on update).
 set -euo pipefail
 cd "$(dirname "$0")"
 KEYS="WP_IMAGE WP_PORT PLUGIN_DIR COMPOSE_PROJECT_NAME UPLOADS_INI"

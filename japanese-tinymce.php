@@ -22,6 +22,7 @@ class JapaneseFontTinyMCE {
     const OPT_CDN_ENABLED = 'tinyjpfont_check_cdn';
     const OPT_FONT_MODE = 'tinyjpfont_select';
     const OPT_GUTENBERG_ENABLED = 'tinyjpfont_gutenberg';
+    const OPT_GUTENBERG_MIGRATED = 'tinyjpfont_gutenberg_migrated';
     const OPT_LOAD_IN_FOOTER = 'tinyjpfont_head';
     const OPT_DEFAULT_FONT = 'tinyjpfont_default_font';
     const OPT_WHOLE_FONT = 'tinyjpfont_whole_font';
@@ -40,9 +41,16 @@ class JapaneseFontTinyMCE {
         add_filter('tiny_mce_before_init', array($this, 'customize_font_sizes'));
         add_filter('tiny_mce_before_init', array($this, 'custom_tiny_mce_style_formats'));
         add_filter('mce_buttons', array($this, 'buttons'), 20);
+        $this->enable_block_editor_once();
         if ((string) get_option(self::OPT_GUTENBERG_ENABLED, '1') === '1') {
             require_once __DIR__ . '/gutenjpfont/gutenjpfont.php';
         }
+    }
+    // Updates do not run activation hooks, so 4.x sites are switched on their first load. Later choices are kept.
+    private function enable_block_editor_once() {
+        if (get_option(self::OPT_GUTENBERG_MIGRATED)) { return; }
+        update_option(self::OPT_GUTENBERG_ENABLED, '1');
+        update_option(self::OPT_GUTENBERG_MIGRATED, '1');
     }
     public function init() {
         load_plugin_textdomain('japanese-font-for-tinymce', false, dirname(plugin_basename(__FILE__)) . '/languages');

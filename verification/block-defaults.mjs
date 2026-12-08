@@ -15,7 +15,7 @@ for(const site of JSON.parse(fs.readFileSync('.verification/matrix.json'))){
  php(site.name,value===null?'delete_option("tinyjpfont_gutenberg");':'update_option("tinyjpfont_gutenberg","'+value+'");');
  await p.goto('http://localhost:'+site.port+'/wp-admin/admin.php?page=tinyjpfont');
  assert.equal(await p.locator('#tinyjpfont_gutenberg').isChecked(),value!=='0');
- assert.ok((await p.locator('.tinyjpfont-news').innerText()).includes('ブロックエディター対応の設定をまだ保存していないサイトでは'));
+ assert.ok((await p.locator('.tinyjpfont-news').innerText()).includes('ブロックエディター対応を一度だけ有効にしました'));
  assert.equal(await p.locator('.tinyjpfont-news').count(),1);
  const state=JSON.parse(php(site.name,'echo json_encode(array("stored"=>get_option("tinyjpfont_gutenberg",null),"editor"=>function_exists("tinyjpfont_gutenberg_editor_assets"),"presets"=>class_exists("WP_Theme_JSON_Data")?tinyjpfont_presets(new WP_Theme_JSON_Data(array("version"=>2)))->get_data():null));'));
  assert.equal(state.stored,value);assert.equal(state.editor,value!=='0');
@@ -23,6 +23,10 @@ for(const site of JSON.parse(fs.readFileSync('.verification/matrix.json'))){
  rows.push({site:site.name,value,editor:state.editor,result:'PASS'});
  if(value===null)await p.screenshot({path:'.verification/results/dev5.00_5/'+site.name+'-settings.png',fullPage:true});
  }
+ // A saved "off" from 4.x is switched on once, on the first load without the marker.
+ php(site.name,'update_option("tinyjpfont_gutenberg","0");delete_option("tinyjpfont_gutenberg_migrated");');
+ await p.reload();assert.equal(await p.locator('#tinyjpfont_gutenberg').isChecked(),true);
+ assert.equal(php(site.name,'echo get_option("tinyjpfont_gutenberg").",".get_option("tinyjpfont_gutenberg_migrated");'),'1,1');
  // Turning off an initially enabled checkbox must survive a form save and reload.
  await p.locator('#tinyjpfont_gutenberg').uncheck();
  await Promise.all([p.waitForURL(/settings-updated=true/),p.locator('#submit').click()]);
