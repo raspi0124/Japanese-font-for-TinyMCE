@@ -27,12 +27,12 @@ function html(value) {
             {
                 attributes: {textString:{type:'array',source:'children',selector:'p'}},
                 save: ({attributes})=>createElement('p',{class:className},attributes.textString),
-                migrate: attributes=>({textString:html(attributes.textString)})
+                migrate: attributes=>({...attributes,textString:html(attributes.textString)})
             },
             {
                 attributes: {textString:{type:'array',source:'children',selector:'p'}},
                 save: ({attributes})=>createElement('p',{className},attributes.textString),
-                migrate: attributes=>({textString:html(attributes.textString)})
+                migrate: attributes=>({...attributes,textString:html(attributes.textString)})
             }
         ],
         transforms: {to:[{type:'block',blocks:['core/paragraph'],transform:attributes=>createBlock('core/paragraph',{
