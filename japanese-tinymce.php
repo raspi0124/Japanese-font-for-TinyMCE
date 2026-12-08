@@ -25,6 +25,10 @@ class JapaneseFontTinyMCE {
     const OPT_LOAD_IN_FOOTER = 'tinyjpfont_head';
     const OPT_DEFAULT_FONT = 'tinyjpfont_default_font';
     const OPT_WHOLE_FONT = 'tinyjpfont_whole_font';
+    /** @deprecated 5.00 Unused by the plugin. Kept with the 4.30 values for themes and plugins that read them. */
+    const LITE_MODE_FONTS = ';ふい字=Huifont;Noto Sans Japanese=Noto Sans Japanese;';
+    /** @deprecated 5.00 See LITE_MODE_FONTS. */
+    const FULL_MODE_FONTS = ';ふい字=Huifont;Noto Sans Japanese=Noto Sans Japanese;太字なNoto Sans Japanese=Noto Sans Japanese-900;細字なNoto Sans Japanese=Noto Sans Japanese-100;エセナパJ=esenapaj;ほのか丸ゴシック=honokamaru;こころ明朝体=kokorom;青柳衡山フォントT=aoyanagiT;たぬき油性マジック=tanukiM';
     const DEFAULT_FONTS = 'Andale Mono=andale mono,times;Arial=arial,helvetica,sans-serif;Arial Black=arial black,avant garde;Book Antiqua=book antiqua,palatino;Comic Sans MS=comic sans ms,sans-serif;Courier New=courier new,courier;Georgia=georgia,palatino;Helvetica=helvetica;Impact=impact,chicago;Symbol=symbol;Tahoma=tahoma,arial,helvetica,sans-serif;Terminal=terminal,monaco;Times New Roman=times new roman,times;Trebuchet MS=trebuchet ms,geneva;Verdana=verdana,geneva;Webdings=webdings;Wingdings=wingdings';
     public function __construct() {
         add_action('init', array($this, 'init'));
