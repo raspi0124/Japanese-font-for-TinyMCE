@@ -10,7 +10,7 @@ for(const site of matrix.filter(x=>!process.env.SITE || x.name===process.env.SIT
  try{
   const base='http://localhost:'+site.port;
   const php='require "/var/www/html/wp-load.php";wp_set_current_user(1);echo wp_insert_post(array("post_title"=>"Legacy compatibility ZIP test","post_status"=>"publish","post_author"=>1,"post_content"=>base64_decode("'+Buffer.from(fs.readFileSync(path.join(root,'verification/legacy-content.html'),'utf8')).toString('base64')+'")));';
-  const postId=execFileSync('docker',['compose','-p','tinyjpfont-matrix','-f',path.join(root,'.verification/compose.json'),'exec','-T',site.name,'php','-r',php],{encoding:'utf8'}).trim();r.postId=postId;
+  const postId=execFileSync('docker',['compose','-f',path.join(root,'.verification/compose.json'),'exec','-T',site.name,'php','-r',php],{encoding:'utf8'}).trim();r.postId=postId;
 
   await page.goto(base+'/wp-login.php',{waitUntil:'domcontentloaded'});await page.locator('#user_login').fill('audit-admin');await page.locator('#user_pass').fill(password);await page.locator('#wp-submit').click();await page.waitForURL(/wp-admin/);
   await context.storageState({path:path.join(root,'.verification',site.name+'-auth.json')});

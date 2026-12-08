@@ -1,6 +1,6 @@
 import fs from 'node:fs';import {execFileSync} from 'node:child_process';import assert from 'node:assert/strict';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'@playwright/test');const b=await chromium.launch({args:['--no-sandbox']});const rows=[];
-const php=(site,code)=>execFileSync('docker',['compose','-p','tinyjpfont-matrix','-f','.verification/compose.json','exec','-T',site,'php','-r','$_SERVER["HTTP_HOST"]="localhost";require "/var/www/html/wp-load.php";'+code],{encoding:'utf8'}).trim();
+const php=(site,code)=>execFileSync('docker',['compose','-f','.verification/compose.json','exec','-T',site,'php','-r','$_SERVER["HTTP_HOST"]="localhost";require "/var/www/html/wp-load.php";'+code],{encoding:'utf8'}).trim();
 for(const site of JSON.parse(fs.readFileSync('.verification/matrix.json')).filter(s=>!process.env.SITE||s.name===process.env.SITE)){
  const root='.verification/'+site.name+'/wordpress/wp-content/themes/';if(site.name!=='wp51'&&!fs.existsSync(root+'twentynineteen'))fs.cpSync('.verification/wp51/wordpress/wp-content/themes/twentynineteen',root+'twentynineteen',{recursive:true});
  const saved=JSON.parse(php(site.name,'$out=array("theme"=>get_stylesheet(),"options"=>array());foreach(array("tinyjpfont_select","tinyjpfont_check_cdn","tinyjpfont_head","tinyjpfont_gutenberg","tinyjpfont_whole_font") as $k){$out["options"][$k]=get_option($k,null);}echo json_encode($out);'));

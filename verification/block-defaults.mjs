@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'@playwright/test');
 const browser=await chromium.launch({args:['--no-sandbox']});
-const php=(site,code)=>execFileSync('docker',['compose','-p','tinyjpfont-matrix','-f','.verification/compose.json','exec','-T',site,'php','-r','$_SERVER["HTTP_HOST"]="localhost";require "/var/www/html/wp-load.php";'+code],{encoding:'utf8'}).trim();
+const php=(site,code)=>execFileSync('docker',['compose','-f','.verification/compose.json','exec','-T',site,'php','-r','$_SERVER["HTTP_HOST"]="localhost";require "/var/www/html/wp-load.php";'+code],{encoding:'utf8'}).trim();
 const rows=[];fs.mkdirSync('.verification/results/dev5.00_5',{recursive:true});
 try {
 for(const site of JSON.parse(fs.readFileSync('.verification/matrix.json'))){

@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'@playwright/test');
 const matrix=JSON.parse(fs.readFileSync('.verification/matrix.json'));const out='.verification/results';
-function php(site,code){return execFileSync('docker',['compose','-p','tinyjpfont-matrix','-f','.verification/compose.json','exec','-T',site.name,'php','-r','require "/var/www/html/wp-load.php";'+code],{encoding:'utf8'}).trim()}
+function php(site,code){return execFileSync('docker',['compose','-f','.verification/compose.json','exec','-T',site.name,'php','-r','require "/var/www/html/wp-load.php";'+code],{encoding:'utf8'}).trim()}
 async function click(page,locator){await locator.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));const box=await locator.boundingBox();assert.ok(box&&box.width&&box.height);await page.mouse.click(box.x+box.width/2,box.y+box.height/2)}
 async function check(page,locator,value){if(await locator.isChecked()!==value)await click(page,locator);assert.equal(await locator.isChecked(),value)}
 const b=await chromium.launch({args:['--no-sandbox']});const results=[];

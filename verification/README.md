@@ -5,7 +5,7 @@ All containers are test-only and bind HTTP ports to 127.0.0.1. Each WordPress in
 ```sh
 docker build -t tinyjpfont-php56 -f verification/php56.Dockerfile .
 python3 verification/setup.py
-docker compose -p tinyjpfont-matrix -f .verification/compose.json up -d
+docker compose -f .verification/compose.json up -d
 # Execute /tmp/bootstrap.php with PHP in each wp51/wp62/wp65/wp69/wp71 service.
 npm ci --prefix gutenjpfont
 npm run build --prefix gutenjpfont

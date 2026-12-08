@@ -17,5 +17,5 @@ for name,service in data['services'].items():
  if name.startswith('db-'):continue
  sites.append(name);service['volumes']=[str(target/'japanese-font-for-tinymce')+':/var/www/html/wp-content/plugins/japanese-font-for-tinymce:ro' if ':/var/www/html/wp-content/plugins/japanese-font-for-tinymce:' in v else v for v in service['volumes']]
 compose.write_text(json.dumps(data,indent=2))
-subprocess.run(['docker','compose','-p','tinyjpfont-matrix','-f',str(compose),'up','-d','--no-deps']+sites,check=True)
+subprocess.run(['docker','compose','-f',str(compose),'up','-d','--no-deps']+sites,check=True)
 print('Installed archive:',archive.name)
