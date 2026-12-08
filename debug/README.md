@@ -46,6 +46,6 @@ where large fonts are rejected (stated in 5.00's `verification/README.md`; not t
     UPLOADS_INI=./php-default.ini ./debug/setup.sh
 
 ## Other checks
-- The 5.00 update notice is shown until dismissed (user meta `tinyjpfont_500_notice_dismissed`); with it showing, the Classic autosave check fails on 52f849a. Dismiss it with
-  `... cli user meta update 1 tinyjpfont_500_notice_dismissed 1` to see the rest of the flow.
+- The 5.00 update notice is shown until dismissed (user meta `tinyjpfont_500_notice_dismissed`), so the Classic autosave check runs with the notice visible.
+  Dismiss it with `... cli user meta update 1 tinyjpfont_500_notice_dismissed 1` to see the flow without it.
 - 5.00's `verification/modern-browser.mjs` and `font-library.mjs` can run against this site; see report 6.4.
