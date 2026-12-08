@@ -53,6 +53,8 @@ class JapaneseFontTinyMCE {
     }
     public function register_and_enqueue_style() {
         wp_enqueue_style('tinyjpfont-styles', $this->style_url(), array(), self::VERSION);
+        // As in 4.30, the legacy block classes outrank theme paragraph fonts.
+        wp_add_inline_style('tinyjpfont-styles', '.wp-block-tinyjpfont-noto,.tinyjpfont_noto{font-family:"Noto Sans Japanese",sans-serif!important}.wp-block-tinyjpfont-huiji,.tinyjpfont_huiji{font-family:"Huifont",sans-serif!important}');
         if (defined('TINYJPFONT_ASSET_BASE_URL')) { wp_add_inline_style('tinyjpfont-styles', tinyjpfont_face_css()); }
         if (function_exists('tinyjpfont_local_face_css')) { wp_add_inline_style('tinyjpfont-styles',tinyjpfont_local_face_css()); }
     }
