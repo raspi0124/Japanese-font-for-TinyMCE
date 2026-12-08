@@ -4,7 +4,7 @@ Tags: fonts, Japanese, TinyMCE, Gutenberg
 Requires at least: 5.1
 Requires PHP: 5.6
 Tested up to: 7.1
-Version: 5.00-dev.8
+Version: 5.00-dev.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,7 +54,7 @@ The complete Japanese fonts can be nearly 12 MB per file. Set both PHP upload_ma
 Text uses fallback fonts and remains readable. Use the settings page's explicit delivery check to load and inspect one selected font.
 
 = How large is the font download? =
-Each Noto Sans Japanese file is about 11 MB. Visitors download it on pages that use it, which is every page when it is the site-wide font. In the Classic Editor, the person editing downloads it while Noto Sans Japanese is the default editor font (the initial setting).
+Font files range from about 1 MB to 12 MB: Noto Sans Japanese is about 10 to 12 MB depending on the weight, and Huifont is about 1 MB. Visitors download it on pages that use it, which is every page when it is the site-wide font. In the Classic Editor, the person editing downloads it while Noto Sans Japanese is the default editor font (the initial setting). After the first download, the browser reuses the cached file.
 
 = Can I go back to 4.30? =
 Settings and posts remain, but fonts chosen with the standard font selector are not displayed in 4.30. Japanese font blocks saved again with 5.00 may be shown as invalid in the 4.30 editor. Block editor support stays enabled if 5.00 turned it on.
@@ -66,7 +66,7 @@ Settings, posts, and fonts installed through WordPress remain. Reactivation can 
 
 Font files and optionally CSS are requested from https://fonts.raspi0124.dev/, operated for this plugin using Cloudflare R2. As with any remote asset request, the delivery service receives ordinary request data such as the visitor's IP address. This plugin does not send post content or settings to the service. Fonts explicitly installed through Font Library are delivered by your own site.
 
-If your site sets a Content-Security-Policy, allow https://fonts.raspi0124.dev in font-src (and also in style-src when CDN mode is on).
+If your site sets a Content-Security-Policy, allow https://fonts.raspi0124.dev in font-src (also in style-src when CDN mode is on, and in connect-src in the admin to install fonts through Font Library).
 
 == Changelog ==
 
@@ -84,11 +84,12 @@ If your site sets a Content-Security-Policy, allow https://fonts.raspi0124.dev i
 
 従来の設定画面・独自ブロック・書式ボタンは引き続き利用できます。既存記事を一括で書き換える必要はありません。新しいフォント機能がないWordPressでは従来の操作を利用できます。プラグインを削除しても、設定・投稿・インストール済みフォントは残ります。
 
-= 未公開 =
+= 5.00-dev.9 =
 
-* 4.xから更新したサイトで、ブロックエディター対応を一度だけ有効にするようにしました。開発版で無効にしていた場合も、一度だけ有効になります。
+* 4.xから更新したサイトで、ブロックエディター対応を一度だけ有効にするようにしました。開発版で無効にしていた場合も、一度だけ有効になります。この設定はフロントのtheme.jsonのフォント一覧も切り替えます。
 * 旧独自ブロックを保存し直すと追加CSSクラスなどが消える問題を修正しました。指定していたクラスは表示に反映されるようになります。
 * 旧独自ブロックがテーマの指定する書体で表示されることがある問題を修正しました。
+* お知らせとreadmeに、Content-Security-Policyを設定しているサイトでの許可先の案内を追加しました。
 
 = 5.00-dev.8 =
 

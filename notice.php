@@ -31,7 +31,7 @@ function tinyjpfont_settings_news() {
     <div class="notice notice-info tinyjpfont-news">
     <p><strong><?php printf(esc_html__('Japanese Font for WordPress %s（開発版）のお知らせ','japanese-font-for-tinymce'), esc_html(JapaneseFontTinyMCE::VERSION)); ?></strong></p>
     <ul class="tinyjpfont-news-list">
-    <li><?php esc_html_e('フォント配信先を変更し、日本語フォントを読み込めない問題に対応しました。','japanese-font-for-tinymce'); ?></li>
+    <li><?php esc_html_e('フォント配信先を変更し、日本語フォントを読み込めない問題に対応しました（Content-Security-Policyを設定している場合は、fonts.raspi0124.devを許可してください）。','japanese-font-for-tinymce'); ?></li>
     <li><?php esc_html_e('対応するWordPressでは段落や見出しの標準のフォント選択から日本語フォントを選べます。フォントライブラリからサイトに保存することもできます。','japanese-font-for-tinymce'); ?></li>
     <li><?php esc_html_e('ブロックエディターやClassic Editorで、書式の変更・保存時に起きる不具合を修正しました。従来の設定画面・独自ブロック・書式ボタンは引き続き使えます。','japanese-font-for-tinymce'); ?></li>
     <li><?php esc_html_e('保存済みの設定は引き継ぎます。ただし4.xから更新したサイトでは、ブロックエディター対応を一度だけ有効にしました（使わない場合は設定画面で無効にできます）。','japanese-font-for-tinymce'); ?></li>
