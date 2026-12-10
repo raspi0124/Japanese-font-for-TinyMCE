@@ -29,7 +29,7 @@ function tinyjpfont_settings_news() {
     if (!tinyjpfont_show_upgrade_notice()) { return; }
     ?>
     <div class="notice notice-info tinyjpfont-news">
-    <p><strong><?php printf(esc_html__('Japanese Font for WordPress %s（開発版）のお知らせ','japanese-font-for-tinymce'), esc_html(JapaneseFontTinyMCE::VERSION)); ?></strong></p>
+    <p><strong><?php printf(esc_html__('Japanese Font for WordPress %sのお知らせ','japanese-font-for-tinymce'), esc_html(JapaneseFontTinyMCE::VERSION)); ?></strong></p>
     <ul class="tinyjpfont-news-list">
     <li><?php esc_html_e('フォント配信先を変更し、日本語フォントを読み込めない問題に対応しました（Content-Security-Policyを設定している場合は、fonts.raspi0124.devを許可してください）。','japanese-font-for-tinymce'); ?></li>
     <li><?php esc_html_e('対応するWordPressでは段落や見出しの標準のフォント選択から日本語フォントを選べます。フォントライブラリからサイトに保存することもできます。','japanese-font-for-tinymce'); ?></li>

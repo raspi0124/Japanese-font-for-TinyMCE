@@ -4,7 +4,7 @@ Tags: fonts, Japanese, TinyMCE, Gutenberg
 Requires at least: 5.1
 Requires PHP: 5.6
 Tested up to: 7.1
-Version: 5.00-dev.9
+Stable tag: 5.00
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,7 +70,9 @@ If your site sets a Content-Security-Policy, allow https://fonts.raspi0124.dev i
 
 == Changelog ==
 
-= 4.30から5.00（開発版）への主な変更 =
+= 5.00 =
+
+4.30からの主な変更です。
 
 * フォント配信先を fonts.raspi0124.dev に変更。Lite・CDN・ヘッダー／フッターの設定に応じてフォントを読み込む処理を修正しました。
 * 対応するWordPressで、段落・見出し・ボタンなどの標準フォント選択に日本語フォントを追加しました。フォントライブラリから必要な書体をサイトにインストールすることもできます（任意）。
@@ -84,49 +86,7 @@ If your site sets a Content-Security-Policy, allow https://fonts.raspi0124.dev i
 
 従来の設定画面・独自ブロック・書式ボタンは引き続き利用できます。既存記事を一括で書き換える必要はありません。新しいフォント機能がないWordPressでは従来の操作を利用できます。プラグインを削除しても、設定・投稿・インストール済みフォントは残ります。
 
-= 5.00-dev.9 =
-
-* 4.xから更新したサイトで、ブロックエディター対応を一度だけ有効にするようにしました。開発版で無効にしていた場合も、一度だけ有効になります。この設定はフロントのtheme.jsonのフォント一覧も切り替えます。
-* 旧独自ブロックを保存し直すと追加CSSクラスなどが消える問題を修正しました。指定していたクラスは表示に反映されるようになります。
-* 旧独自ブロックがテーマの指定する書体で表示されることがある問題を修正しました。
-* お知らせとreadmeに、Content-Security-Policyを設定しているサイトでの許可先の案内を追加しました。
-
-= 5.00-dev.8 =
-
-* 更新のお知らせを管理画面全体に表示するよう変更しました。管理者ごとに閉じることができ、閉じた後は再表示しません。
-* お知らせと変更履歴の説明を整理しました。
-
-= 5.00-dev.7 =
-
-* 設定画面のお知らせを更新しました。
-
-= 5.00-dev.6 =
-
-* 設定画面のお知らせと変更履歴の説明を更新しました。
-
-= 5.00-dev.5 =
-
-* ブロックエディター対応の初期設定を有効にしました。新規インストール時と、設定をまだ保存していないサイトが対象です。保存済みの設定は変更しません。
-
-= 5.00-dev.4 =
-
-* フォントライブラリで書体をインストールした後、Classic Editorが起動しない不具合を修正しました。
-* 全体フォントがクラシックテーマの記事タイトルや見出しに反映されない問題を修正しました。
-* 大きなフォントをインストールする際に必要なアップロード上限を、設定画面に表示しました。
-
-= 5.00-dev.3 =
-
-* 対応するWordPressの標準フォント選択に日本語フォントを追加しました。
-* フォントライブラリに「日本語フォント」を追加しました。選んだ書体をサイトにインストールすると、そのファイルから読み込みます。インストールは任意です。
-* サイトのスタイル設定を保存すると、日本語フォントの選択肢が消える問題を修正しました。
-
-= 5.00-dev.2 =
-
-* フォント配信先を fonts.raspi0124.dev に変更しました。従来の7書体とNoto Sans Japaneseの3種類の太さを利用できます。
-* ブロックエディターの書式ボタンと独自ブロックの保存処理を修正しました。
-* Classic Editorのフォント選択とテキスト編集用ボタンを修正しました。
-* Lite・CDN・ヘッダー／フッター設定の読み込み処理を修正しました。
-* ブロックエディター対応を無効にしても、既存記事のフォントを表示するようにしました。
+開発版（5.00-dev.2〜5.00-dev.9）ごとの変更はGitHubのCHANGELOG.mdにあります。
 
 = 4.30以前の変更履歴 =
 
@@ -199,6 +159,11 @@ Version 4.27: Improved url generation method for dismissing notices & Fixed: Adv
 Version 4.28: Fixed Bug: Notices not being dissmissable when wordpress is installed in subdirectory. (Thanks to @tw_toto for reporting this bug)
 Version 4.29: Executed a major overhaul (Part 1 of 2) to improve the developer experience. ToDo: Execute overhaul for Block Editor Part.
 Version 4.30: Fixed existing vulnerabilities & bugs.
+
+== Upgrade Notice ==
+
+= 5.00 =
+フォントの配信先を変更しました。4.xから更新すると、ブロックエディター対応が一度だけ有効になります（設定画面で無効にできます）。全体フォントは見出し・ボタン・サイト名にも適用されます。更新後はページキャッシュを削除してください。
 
 == Development ==
 
