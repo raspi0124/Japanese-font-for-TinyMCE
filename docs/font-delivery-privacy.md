@@ -4,7 +4,7 @@
 
 ## 1. 取得する情報
 
-次の場合、ブラウザーが通常送信する情報（IP アドレス、ブラウザーの種類、表示したページの URL など）が本サービスに届きます。
+次の場合、ブラウザーが通常送信する情報（IP アドレス、ブラウザーの種類、読み込むファイルの URL、参照元のサイトのアドレスなど）が本サービスに届きます。
 
 - 本プラグインを使ったサイトで、閲覧者が日本語フォントを使ったページを開いたとき。サイトにインストールした書体はそのサイトから読み込まれますが、サイトの設定によっては、インストールした書体も本サービスから読み込まれることがあります。
 - 本プラグインの CDN モードがオンのとき。日本語フォントを使っているかどうかにかかわらず、本プラグインのスタイルシートを本サービスから読み込みます。
@@ -41,7 +41,7 @@ The font delivery service "fonts.raspi0124.dev" (the "Service") delivers Japanes
 
 ### 1. Information we receive
 
-The Service receives what a browser normally sends, such as the IP address, browser type, and the URL of the page, in the following cases.
+The Service receives what a browser normally sends, such as the IP address, browser type, the URL of the requested file, and the referring site, in the following cases.
 
 - When a visitor opens a page that uses a Japanese font on a site with the Plugin. Fonts installed on the site are loaded from that site, but depending on the site's settings, they may also be loaded from the Service.
 - When the Plugin's CDN mode is on. The Plugin's stylesheet is loaded from the Service whether or not a Japanese font is used.
