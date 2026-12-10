@@ -1,6 +1,6 @@
 # フォント配信（fonts.raspi0124.dev）のプライバシーポリシーと利用条件
 
-この文書はプラグイン「Japanese Font for WordPress」（WordPress.org のスラッグは `japanese-font-for-tinymce`）が使うフォント配信 `https://fonts.raspi0124.dev/` について説明します。プラグインの 5.00 以降が対象です。
+プラグイン「Japanese Font for WordPress」（WordPress.org のスラッグは `japanese-font-for-tinymce`）は、日本語フォントを `https://fonts.raspi0124.dev/` から配信しています。この文書では、プラグインを使うサイトの管理者に向けて、この配信にどんな情報が届き、どう扱われるかと、配信の利用条件を説明します。対象はプラグインの 5.00 以降です。
 
 ## 配信するもの
 
@@ -9,22 +9,26 @@
 
 フォントは各作者のライセンスに従って配布しています。書体ごとの出典と利用条件は、プラグインに同梱した `licenses/` と `assets/fonts.json` にあります。
 
-## 接続が発生する場面
+## 配信先に接続する場面
 
 プラグインを使ったサイトでは、次の場面でブラウザーが `fonts.raspi0124.dev` に接続します。
 
-- サイトの閲覧者が日本語フォントを使ったページを開いたとき。ブラウザーは、そのページで使う書体のフォントファイルだけを取得します。CDN モードのオン／オフに関係なく接続します。
-- CDN モードがオンのとき。プラグインの CSS もここから取得します。オフの場合、CSS はサイト自身から配信します。
+- 閲覧者が日本語フォントを使ったページを開いたとき。ブラウザーはそのページで使う書体のフォントファイルだけを取得します。CDN モードがオンでもオフでも接続します。
+- CDN モードがオンのとき。プラグインの CSS もここから取得します。オフのときは CSS をサイト自身から配信します。
 - 編集者がエディターで日本語フォントを表示したとき。
-- 管理者が設定画面の「配信を確認」で選んだ書体を読み込んだとき。または、WordPress のフォントライブラリで「日本語フォント」の書体をインストールしたとき。
+- 管理者が設定画面の「配信を確認」で書体を読み込んだときと、WordPress のフォントライブラリで「日本語フォント」の書体をインストールしたとき。
 
-WordPress のフォントライブラリでサイトにインストールした書体は、そのサイトから配信します。その書体のフォントファイルについては、`fonts.raspi0124.dev` への接続は発生しません。
+フォントライブラリでサイトにインストールした書体のフォントファイルは、そのサイトから配信します。そのファイルを取得するために `fonts.raspi0124.dev` へ接続することはありません。
 
-## 送られる情報
+## 配信先に届く情報
 
-接続のたびに、ブラウザーが通常の HTTP リクエストとして送る情報が配信側に届きます。たとえば、閲覧者の IP アドレス、User-Agent、要求した URL です。Referer と Origin を送るかどうかは、ブラウザーとサイトの設定によります。
+接続のたびに、ブラウザーが通常の HTTP リクエストで送る情報が配信先に届きます。たとえば、閲覧者の IP アドレス、User-Agent、要求した URL です。Referer と Origin が送られるかどうかは、ブラウザーとサイトの設定によって決まります。
 
-プラグインは投稿の内容、サイトの設定、利用者のアカウント情報を配信側へ送りません。配信の応答は Cookie を設定しません。
+プラグインが投稿の内容、サイトの設定、利用者のアカウント情報を配信先へ送ることはありません。配信の応答は Cookie を設定しません。
+
+## アクセスログ
+
+運営者は独自のアクセスログを取っていません。あるのは、配信のために Cloudflare が標準で記録する情報だけです。Cloudflare での扱いは Cloudflare のプライバシーポリシー（https://www.cloudflare.com/privacypolicy/）に書かれています。
 
 ## 配信の仕組み
 
@@ -33,16 +37,22 @@ WordPress のフォントライブラリでサイトにインストールした�
 - `Cache-Control: public, max-age=31536000, immutable`。ブラウザーのキャッシュに残っている間は、同じファイルを再び取得しません。
 - `Access-Control-Allow-Origin: *`。どのサイトからでもフォントを読み込めます。
 
-## 配信を利用できない場合
+## 配信を利用できないとき
 
-配信に接続できない場合、日本語フォントは表示されません。文字はブラウザーの代替フォントで表示され、内容は読めます。
+配信先に接続できないときは、日本語フォントが表示されません。文字はブラウザーの代替フォントで表示されるので、内容は読めます。
+
+## 利用条件
+
+- フォント配信は無償で提供しています。
+- 配信の内容と、配信を続けることは保証しません。
+- 予告なく配信を停止したり、内容を変更したりすることがあります。
 
 ## 問い合わせ
 
-不具合の報告や質問は、GitHub の Issues（https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues）で受け付けています。
+問い合わせはメール（tinyjpfont@raspi0124.dev）で受け付けています。不具合の報告は GitHub の Issues（https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues）でも受け付けています。
 
 ---
 
 ## English summary
 
-The plugin "Japanese Font for WordPress" (WordPress.org slug `japanese-font-for-tinymce`) loads Japanese font files, and CSS when CDN mode is on, from `https://fonts.raspi0124.dev/`. The files are stored in Cloudflare R2 and served through Cloudflare. Visitors' browsers connect to the service when a page uses a Japanese font that is not installed on the site through the WordPress Font Library. Editors and administrators connect to it in the editor, in the delivery check on the settings page, and when they install a font from the "日本語フォント" collection. Each request carries the data a browser normally sends, such as the IP address, User-Agent, and the requested URL. The plugin does not send post content, site settings, or account data, and the service sets no cookies. The fonts are distributed under their authors' licenses; see `licenses/` and `assets/fonts.json` in the plugin. Questions and reports: https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues.
+The plugin "Japanese Font for WordPress" (WordPress.org slug `japanese-font-for-tinymce`) loads Japanese font files, and CSS when CDN mode is on, from `https://fonts.raspi0124.dev/`. The files are stored in Cloudflare R2 and served through Cloudflare. Visitors' browsers connect to the service when a page uses a Japanese font that is not installed on the site through the WordPress Font Library. Editors and administrators connect to it in the editor, in the delivery check on the settings page, and when they install a font from the "日本語フォント" collection. Each request carries the data a browser normally sends, such as the IP address, User-Agent, and the requested URL. The plugin does not send post content, site settings, or account data, and the service sets no cookies. The operator keeps no access logs of its own; the only records are those Cloudflare keeps by default to deliver the files (see Cloudflare's privacy policy: https://www.cloudflare.com/privacypolicy/). The service is free of charge. Its content and continued availability are not guaranteed, and it may be stopped or changed without notice. The fonts are distributed under their authors' licenses; see `licenses/` and `assets/fonts.json` in the plugin. Contact: tinyjpfont@raspi0124.dev. Bug reports are also accepted at https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues.
