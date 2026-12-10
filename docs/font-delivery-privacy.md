@@ -1,35 +1,69 @@
-# フォント配信（fonts.raspi0124.dev）プライバシーポリシーおよび利用条件
+# フォント配信（fonts.raspi0124.dev）プライバシーポリシー
 
-本ポリシーは、WordPress プラグイン「Japanese Font for WordPress」（スラッグ `japanese-font-for-tinymce`。以下「本プラグイン」という。）のバージョン 5.00 以降が利用するフォント配信（`https://fonts.raspi0124.dev/`。以下「本サービス」という。）について定める。
+フォント配信サービス「fonts.raspi0124.dev」（以下「本サービス」）は、WordPress プラグイン「Japanese Font for WordPress」（以下「本プラグイン」）のバージョン 5.00 以降で使う日本語フォントを配信するサービスです。本ポリシーでは、本サービスが取得する情報とその取扱い、および本サービスの利用条件を定めます。
 
-## 第1条（対象）
+## 1. 取得する情報
 
-本サービスのファイルは Cloudflare R2 に保管し、Cloudflare を経由して配信している。Cloudflare による情報の取扱いは、[Cloudflare のプライバシーポリシー](https://www.cloudflare.com/privacypolicy/)の定めるところによる。
+次の場合、ブラウザーが通常送信する情報（IP アドレス、ブラウザーの種類、表示したページの URL など）が本サービスに届きます。
 
-## 第2条（接続が生じる場合と送信される情報）
+- 本プラグインを使ったサイトで、閲覧者が日本語フォントを使ったページを開いたとき。サイトにインストールした書体はそのサイトから読み込まれますが、サイトの設定によっては、インストールした書体も本サービスから読み込まれることがあります。
+- 本プラグインの CDN モードがオンのとき。日本語フォントを使っているかどうかにかかわらず、本プラグインのスタイルシートを本サービスから読み込みます。
+- 編集者がエディターで日本語フォントを表示したとき、管理者が設定画面で配信を確認したとき、および書体をサイトにインストールしたとき。
 
-1. 閲覧者のブラウザーは、WordPress のフォントライブラリでインストールしていない日本語フォントを使用したページを開いた場合に、本サービスから書体のファイルを取得する。本プラグインの CDN モードがオンの場合は、日本語フォントの使用の有無にかかわらず、本プラグインの CSS も取得する。編集者がエディターで日本語フォントを表示した場合、管理者が設定画面の「配信を確認」を使用した場合、およびフォントライブラリで書体をインストールした場合も、本サービスに接続する。
-2. 本プラグインを導入したサイトが Content-Security-Policy によりインラインの CSS を拒否している場合は、インストールした書体のファイルも本サービスから取得される。
-3. 接続の際には、ブラウザーが通常の HTTP リクエストで送信する情報（IP アドレス、User-Agent、要求された URL 等）が本サービスに送信される。本プラグインは、投稿の内容、サイトの設定およびアカウント情報を送信しない。
-4. 本サービスの応答は Cookie を設定しない。本サービスの運営者（以下「運営者」という。）は、独自のアクセスログを取得していない。
+本プラグインは投稿の内容、サイトの設定およびアカウント情報を本サービスに送信しません。本サービスは Cookie を使用しません。
 
-## 第3条（利用条件）
+## 2. 利用目的
 
-本サービスは無償で提供する。運営者は本サービスの内容および継続を保証せず、予告なく本サービスを停止し、または変更することがある。
+本サービスに届いた情報はフォントを配信するためにのみ使用します。
 
-## 第4条（お問い合わせ）
+## 3. アクセスログと外部サービスの利用
 
-電子メール（tinyjpfont@raspi0124.dev）または [GitHub の Issues](https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues) で受け付ける。
+本サービスのファイルは Cloudflare R2 に保管し、Cloudflare を通じて配信しています。本サービスの運営者（以下「運営者」）は、独自のアクセスログを取得していません。Cloudflare による情報の取扱いについては、[Cloudflare のプライバシーポリシー](https://www.cloudflare.com/privacypolicy/)をご覧ください。
 
-制定日：2026年12月10日
+## 4. 利用条件・免責事項
+
+本サービスは無償で提供しています。運営者は本サービスの内容および継続を保証しません。また、予告なく本サービスを停止または変更することがあります。
+
+## 5. お問い合わせ
+
+本ポリシーおよび本サービスに関するお問い合わせは、以下までご連絡ください。
+
+- メール：tinyjpfont@raspi0124.dev
+- GitHub：[Issues](https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues)
+
+2026年12月10日 制定
 
 ---
 
-## English summary
+## Privacy Policy (English)
 
-1. **Scope.** This policy covers font delivery from `https://fonts.raspi0124.dev/` used by the WordPress plugin "Japanese Font for WordPress" (slug `japanese-font-for-tinymce`), version 5.00 and later. Files are stored on Cloudflare R2 and delivered through Cloudflare, under the [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/).
-2. **Connections and information sent.** Browsers fetch font files when a page uses a Japanese font not installed through the WordPress Font Library, and, when CDN mode is on, the plugin's CSS whether or not a Japanese font is used. Editors and administrators also connect in the editor, in the settings page's delivery check, and when installing fonts. If the site's Content-Security-Policy blocks inline styles, installed fonts are also fetched from the service. Requests carry what a browser normally sends, such as the IP address, User-Agent, and URL. The plugin sends no post content, site settings, or account data. The service sets no cookies, and the operator keeps no access logs of its own.
-3. **Terms.** The service is free, without any guarantee of content or availability, and may be stopped or changed without notice.
-4. **Contact.** tinyjpfont@raspi0124.dev, or [GitHub Issues](https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues).
+The font delivery service "fonts.raspi0124.dev" (the "Service") delivers Japanese fonts for the WordPress plugin "Japanese Font for WordPress" (the "Plugin"), version 5.00 and later. This policy describes the information the Service receives, how it is handled, and the terms of use.
+
+### 1. Information we receive
+
+The Service receives what a browser normally sends, such as the IP address, browser type, and the URL of the page, in the following cases.
+
+- When a visitor opens a page that uses a Japanese font on a site with the Plugin. Fonts installed on the site are loaded from that site, but depending on the site's settings, they may also be loaded from the Service.
+- When the Plugin's CDN mode is on. The Plugin's stylesheet is loaded from the Service whether or not a Japanese font is used.
+- When editors display Japanese fonts in the editor, when administrators check delivery on the settings page, and when fonts are installed on the site.
+
+The Plugin does not send post content, site settings, or account data to the Service. The Service does not use cookies.
+
+### 2. Purpose of use
+
+Information the Service receives is used only to deliver fonts.
+
+### 3. Access logs and external services
+
+The Service's files are stored on Cloudflare R2 and delivered through Cloudflare. The operator of the Service does not keep access logs of its own. For how Cloudflare handles information, see the [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/).
+
+### 4. Terms of use and disclaimer
+
+The Service is free. The operator does not guarantee its content or availability, and may stop or change it without notice.
+
+### 5. Contact
+
+- Email: tinyjpfont@raspi0124.dev
+- GitHub: [Issues](https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues)
 
 Established: December 10, 2026
