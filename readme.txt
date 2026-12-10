@@ -53,10 +53,10 @@ It selects the CSS source. Enabled uses fonts.raspi0124.dev; disabled uses the p
 The complete Japanese fonts can be nearly 12 MB per file. Set both PHP upload_max_filesize and post_max_size to at least 16 MB, and allow WordPress to write to its fonts directory. The settings page explains when the upload limit is too low. R2 delivery does not require uploading a font to your WordPress server.
 
 = How do I turn block editor support off again? =
-Open the Japanese Font for WordPress settings, clear "ブロックエディタへの対応を有効化する", and save. Later updates keep this choice. With WP-CLI, run `wp option update tinyjpfont_gutenberg 0`. Existing posts keep their fonts.
+Open the Japanese Font for WordPress settings, clear "ブロックエディタへの対応を有効化する", and save. Later updates keep this choice. With WP-CLI, run `wp option update tinyjpfont_gutenberg 0`.
 
 = Which elements does the site-wide font change? =
-It sets the font of the page body. Paragraphs, headings, list items, links, buttons, form fields, quotes, captions, and table cells inherit it, even if the theme sets their font by element name. Fonts set with a class, ID, or inline style keep priority, including Additional CSS, child themes, other plugins, and icon fonts such as Dashicons and Font Awesome. With block editor support enabled, block themes use it as the default font in place of the theme's own text fonts; fonts chosen in Global Styles keep priority.
+It sets the font of the page body. Paragraphs, headings, list items, links, buttons, form fields, quotes, captions, and table cells inherit it, even if the theme sets their font by element name or on the post content area. Fonts set with a class, ID, or inline style keep priority, including Additional CSS, child themes, other plugins, and icon fonts such as Dashicons and Font Awesome. With block editor support enabled, block themes use it as the default font in place of the theme's own text fonts; fonts chosen in Global Styles keep priority.
 
 = What happens if delivery is unavailable? =
 Text uses fallback fonts and remains readable. Use the settings page's explicit delivery check to load and inspect one selected font.

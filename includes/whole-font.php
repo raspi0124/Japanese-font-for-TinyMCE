@@ -6,6 +6,7 @@ function tinyjpfont_whole_css_url($scope = '') {
     if (!$font) { return ''; }
     $args=array('fn'=>$font['id']);
     if ($scope!=='') { $args['scope']=$scope; }
+    if (function_exists('wp_is_block_theme') && wp_is_block_theme()) { $args['theme']='block'; }
     return add_query_arg($args, plugins_url('whole-font-css.php', dirname(__DIR__) . '/japanese-tinymce.php'));
 }
 function tinyjpfont_whole_assets() {

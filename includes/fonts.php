@@ -36,15 +36,25 @@ function tinyjpfont_face_css() {
 }
 /**
  * Site-wide font rules, served as a same-origin stylesheet by whole-font-css.php.
- * Plain type selectors without !important: class, ID, attribute and inline font choices
- * (Additional CSS, child themes, plugins, icon fonts) keep priority, while theme rules
- * written for the bare elements are replaced because this sheet is printed after them.
+ * No !important, so fonts set with a class, ID, attribute or inline style keep priority
+ * (Additional CSS, child themes, plugins, icon fonts, individual choices).
+ * Classic themes: the sheet is printed after the theme's styles and before Additional CSS,
+ * so it replaces the theme's bare element rules and its .entry-content font, and loses to
+ * Additional CSS. Block themes: theme.json carries the theme's text fonts (includes/modern.php)
+ * and Additional CSS is printed before this sheet, so the element rules have zero specificity.
  */
-function tinyjpfont_whole_font_css($font, $editor = false) {
+function tinyjpfont_whole_font_css($font, $editor = false, $block = false) {
     $family = '"' . $font['family'] . '",sans-serif';
-    $root = $editor ? 'html .editor-styles-wrapper' : 'body';
-    $prefix = $editor ? 'html .editor-styles-wrapper ' : '';
+    $elements = array('p','h1','h2','h3','h4','h5','h6','li','a','button','input','select','textarea','blockquote','figcaption','td','th');
+    if ($editor) {
+        $css = 'html .editor-styles-wrapper{font-family:' . $family . ';}';
+        $prefix = $block ? ':where(.editor-styles-wrapper) ' : 'html .editor-styles-wrapper ';
+    } else {
+        $css = 'body{font-family:' . $family . ';}' . ($block ? '' : '.entry-content{font-family:' . $family . ';}');
+        $prefix = '';
+    }
+    if ($block) { return $css . $prefix . ':where(' . implode(',', $elements) . '){font-family:inherit;}'; }
     $selectors = array();
-    foreach (array('p','h1','h2','h3','h4','h5','h6','li','a','button','input','select','textarea','blockquote','figcaption','td','th') as $element) { $selectors[] = $prefix . $element; }
-    return $root . '{font-family:' . $family . ';}' . implode(',', $selectors) . '{font-family:inherit;}';
+    foreach ($elements as $element) { $selectors[] = $prefix . $element; }
+    return $css . implode(',', $selectors) . '{font-family:inherit;}';
 }
