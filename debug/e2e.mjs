@@ -52,7 +52,8 @@ if (PART === 'classic') {
     await p.locator('.mce-listbox button').nth(1).click();
     const menu = p.locator('.mce-floatpanel:visible');
     if (i === 0) { result.menu = (await menu.locator('.mce-text').allTextContents()).slice(-10); await menu.locator('.mce-text').last().scrollIntoViewIfNeeded(); await shot(p, 'classic-fontmenu'); }
-    await menu.locator('.mce-text').getByText(pick[i], { exact: true }).click();
+    // The menu scrolls inside itself; bring the entry into view first (a taller notice moves the editor and the menu).
+    const item = menu.locator('.mce-text').getByText(pick[i], { exact: true }); await item.scrollIntoViewIfNeeded(); await item.click();
   }
   result.nonceFields = await p.evaluate(() => document.querySelectorAll('[id=_wpnonce]').length);
   await p.evaluate(() => wp.autosave.server.triggerSave());

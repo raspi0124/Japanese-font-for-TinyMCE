@@ -24,7 +24,8 @@ for(const site of matrix.filter(x=>!process.env.SITE||x.name===process.env.SITE)
    if(['wp65','wp69','wp71'].includes(site.name)){assert.ok(init.localStyle.includes('font-family:"honokamaru"'));await p.frameLocator('#content_ifr').locator('#local-font').evaluate(async()=>await document.fonts.ready);const resources=await p.frameLocator('#content_ifr').locator('body').evaluate(()=>performance.getEntriesByType('resource').map(x=>x.name));assert.ok(resources.some(u=>u.includes('/uploads/fonts/honokamaru')));assert.ok(!resources.some(u=>u.includes('fonts.raspi0124.dev')&&u.includes('honokamaru')));}
    const editor=p.frameLocator('#content_ifr').locator('body');await editor.click();await editor.press('Control+End');await editor.press('Enter');await editor.pressSequentially('Classic 日本語 ABC 123');
    // Existing Advanced Editor Tools layout is left under that plugin's control.
-   if(!advanced){const font=p.getByRole('button',{name:/Font Family|Font family|Fontfamily/});if(await font.count()){await font.first().click();await p.getByRole('menuitem',{name:'ふい字',exact:true}).click();await editor.pressSequentially(' ふい字');}}
+   // Open the menu from the top of the page: WordPress 6.2 sticks the editor toolbar over a menu that opens below the fold.
+   if(!advanced){const font=p.getByRole('button',{name:/Font Family|Font family|Fontfamily/});if(await font.count()){await p.evaluate(()=>window.scrollTo(0,0));await font.first().click();await p.getByRole('menuitem',{name:'ふい字',exact:true}).click();await editor.pressSequentially(' ふい字');}}
    await p.locator('#content-html').click();
    // Core restores the Visual tab's caret on a 100ms timer, then focuses the textarea. Typing before that gets split.
    await p.waitForFunction(()=>document.activeElement?.id==='content');
