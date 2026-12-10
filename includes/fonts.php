@@ -51,6 +51,7 @@ function tinyjpfont_whole_font_css($font, $editor = false, $block = false) {
     if ($editor) {
         $css = 'html .editor-styles-wrapper{font-family:' . $family . ';}';
         // Element rules stay below a single class, so editor-side class fonts (plugins, icon fonts) win.
+        // Headings are the exception on classic themes; see below.
         $prefix = ':where(.editor-styles-wrapper) ';
     } else {
         $css = 'body{font-family:' . $family . ';}' . ($block ? '' : '.entry-content{font-family:' . $family . ';}');
@@ -58,6 +59,10 @@ function tinyjpfont_whole_font_css($font, $editor = false, $block = false) {
     }
     if ($block) { return $css . $prefix . ':where(' . implode(',', $elements) . '){font-family:inherit;}'; }
     $selectors = array();
-    foreach ($elements as $element) { $selectors[] = $prefix . $element; }
+    foreach ($elements as $element) {
+        // Classic theme editor styles become .editor-styles-wrapper hN (0,1,1); only headings go above that,
+        // so they match the front end. A single-class font on a heading loses here, in the editor only.
+        $selectors[] = ($editor && $element[0] === 'h') ? 'html .editor-styles-wrapper ' . $element : $prefix . $element;
+    }
     return $css . implode(',', $selectors) . '{font-family:inherit;}';
 }
