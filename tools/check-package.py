@@ -4,6 +4,11 @@
 Usage:
   check-package.py write      <zip|dir> <manifest>  record every file and its SHA-256
   check-package.py verify     <zip|dir> <manifest>  exit 1 on any missing, extra or changed file
+
+A ZIP must hold everything under japanese-font-for-tinymce/, and paths are taken below it.
+A directory (an SVN trunk, tag or export, or the plugin folder of an unpacked ZIP) is
+compared from its own top level: a japanese-font-for-tinymce/ folder inside it is not
+special, so a misplaced copy shows up as missing and extra files.
   check-package.py verify-url <base-url> <manifest> walk the directory listings below base-url
                                                     (e.g. an SVN tag over HTTP), fetch every file
                                                     and exit 1 on any missing, extra or changed
@@ -22,7 +27,7 @@ def entries(source):
     path = Path(source)
     files = {}
     if path.is_dir():
-        base = path / PREFIX.rstrip('/') if (path / PREFIX.rstrip('/')).is_dir() else path
+        base = path
         for f in sorted(base.rglob('*')):
             if f.is_symlink():
                 raise SystemExit('symlink not allowed: %s' % f)

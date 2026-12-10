@@ -56,7 +56,9 @@ jobs:
           python3 tools/check-package.py verify "$ZIP" "$MANIFEST"
           rm -rf .wordpress-org-build && mkdir .wordpress-org-build
           unzip -q "$ZIP" -d .wordpress-org-build
-          python3 tools/check-package.py verify .wordpress-org-build "$MANIFEST"
+          python3 tools/check-package.py verify ".wordpress-org-build/$SLUG" "$MANIFEST"
+          # Nothing else may sit next to the plugin folder.
+          test "$(ls -A .wordpress-org-build)" = "$SLUG"
           grep -qxF " * Version: $VERSION" ".wordpress-org-build/$SLUG/japanese-tinymce.php"
           grep -qxF "Stable tag: $VERSION" ".wordpress-org-build/$SLUG/readme.txt"
       - name: Stop if the SVN tag already exists
@@ -93,6 +95,11 @@ jobs:
               --notes "Japanese Font for WordPress $VERSION. Changes: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md"
           fi
           test "$(gh release view "$GITHUB_REF_NAME" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"')" = "false false"
+          # Name and Latest are checked here, before anything reaches SVN.
+          name=$(gh release view "$GITHUB_REF_NAME" --json name --jq .name)
+          [ "$name" = "$VERSION" ] || { echo "::error::Release $GITHUB_REF_NAME is named '$name', expected '$VERSION'"; exit 1; }
+          latest=$(gh release list --limit 50 --json tagName,isLatest --jq '.[] | select(.isLatest) | .tagName')
+          [ "$latest" = "$GITHUB_REF_NAME" ] || { echo "::error::Latest release is '$latest', expected $GITHUB_REF_NAME"; exit 1; }
       - name: Prepare the SVN working copy (10up in dry-run mode, no commit)
         uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
         with:
