@@ -42,13 +42,16 @@ function tinyjpfont_face_css() {
  * so it replaces the theme's bare element rules and its .entry-content font, and loses to
  * Additional CSS. Block themes: theme.json carries the theme's text fonts (includes/modern.php)
  * and Additional CSS is printed before this sheet, so the element rules have zero specificity.
+ * Editor: the element rules are (0,0,1) on classic themes and 0 on block themes, below any class;
+ * theme editor styles written for elements (prefixed with .editor-styles-wrapper) win there.
  */
 function tinyjpfont_whole_font_css($font, $editor = false, $block = false) {
     $family = '"' . $font['family'] . '",sans-serif';
     $elements = array('p','h1','h2','h3','h4','h5','h6','li','a','button','input','select','textarea','blockquote','figcaption','td','th');
     if ($editor) {
         $css = 'html .editor-styles-wrapper{font-family:' . $family . ';}';
-        $prefix = $block ? ':where(.editor-styles-wrapper) ' : 'html .editor-styles-wrapper ';
+        // Element rules stay below a single class, so editor-side class fonts (plugins, icon fonts) win.
+        $prefix = ':where(.editor-styles-wrapper) ';
     } else {
         $css = 'body{font-family:' . $family . ';}' . ($block ? '' : '.entry-content{font-family:' . $family . ';}');
         $prefix = '';

@@ -35,7 +35,7 @@ function tinyjpfont_settings_news() {
     <li><?php esc_html_e('対応するWordPressでは段落や見出しの標準のフォント選択から日本語フォントを選べます。フォントライブラリからサイトに保存することもできます。','japanese-font-for-tinymce'); ?></li>
     <li><?php esc_html_e('ブロックエディターやClassic Editorで、書式の変更・保存時に起きる不具合を修正しました。従来の設定画面・独自ブロック・書式ボタンは引き続き使えます。','japanese-font-for-tinymce'); ?></li>
     <li><?php esc_html_e('保存済みの設定は引き継ぎます。ただし4.xの設定画面でブロックエディター対応を無効にしていたサイトでは、一度だけ有効にしました（使わない場合は設定画面で無効にできます）。','japanese-font-for-tinymce'); ?></li>
-    <li><?php esc_html_e('全体フォントは段落・見出し・リンク・ボタン・入力欄にも適用されます。テーマや追加CSSがクラスで指定した書体、アイコン用のフォント、個別に選んだ書体はそのままです。全体フォントを設定している場合は、表示を確認してください。','japanese-font-for-tinymce'); ?></li>
+    <li><?php esc_html_e('全体フォントは段落・見出し・リンク・ボタン・入力欄にも適用され、テーマの本文の書体を置き換えます。追加CSSや他のプラグインがクラスで指定した書体、アイコン用のフォント、個別に選んだ書体はそのままです。全体フォントを設定している場合は、表示を確認してください。','japanese-font-for-tinymce'); ?></li>
     <li><?php esc_html_e('更新後はページキャッシュを削除してください。','japanese-font-for-tinymce'); ?></li>
     </ul>
     <p><a href="<?php echo esc_url(admin_url('admin.php?page=tinyjpfont')); ?>"><?php esc_html_e('フォントの設定','japanese-font-for-tinymce'); ?></a> · <a href="<?php echo esc_url(plugins_url('readme.txt', __FILE__)); ?>"><?php esc_html_e('変更履歴','japanese-font-for-tinymce'); ?></a></p>
