@@ -48,21 +48,27 @@ function tinyjpfont_face_css() {
 function tinyjpfont_whole_font_css($font, $editor = false, $block = false) {
     $family = '"' . $font['family'] . '",sans-serif';
     $elements = array('p','h1','h2','h3','h4','h5','h6','li','a','button','input','select','textarea','blockquote','figcaption','td','th');
+    if ($block) {
+        // Block themes: every rule has zero specificity. The theme's own fonts are replaced in theme.json
+        // (theme origin), so fonts saved in Global Styles and Additional CSS keep priority. These rules
+        // apply when nothing else sets a font, for example when a CSP blocks the inline global styles.
+        $root = $editor ? '.editor-styles-wrapper' : 'body';
+        $prefix = $editor ? ':where(.editor-styles-wrapper) ' : '';
+        return ':where(' . $root . '){font-family:' . $family . ';}' . $prefix . ':where(' . implode(',', $elements) . '){font-family:inherit;}';
+    }
     if ($editor) {
         $css = 'html .editor-styles-wrapper{font-family:' . $family . ';}';
-        // Element rules stay below a single class, so editor-side class fonts (plugins, icon fonts) win.
-        // Headings are the exception on classic themes; see below.
-        $prefix = ':where(.editor-styles-wrapper) ';
-    } else {
-        $css = 'body{font-family:' . $family . ';}' . ($block ? '' : '.entry-content{font-family:' . $family . ';}');
-        $prefix = '';
-    }
-    if ($block) { return $css . $prefix . ':where(' . implode(',', $elements) . '){font-family:inherit;}'; }
-    $selectors = array();
-    foreach ($elements as $element) {
         // Classic theme editor styles become .editor-styles-wrapper hN (0,1,1); only headings go above that,
         // so they match the front end. A single-class font on a heading loses here, in the editor only.
-        $selectors[] = ($editor && $element[0] === 'h') ? 'html .editor-styles-wrapper ' . $element : $prefix . $element;
+        // Headings are a separate rule: a browser without :where() drops the whole list it appears in.
+        $headings = array();
+        $others = array();
+        foreach ($elements as $element) {
+            if ($element[0] === 'h') { $headings[] = 'html .editor-styles-wrapper ' . $element; }
+            // Other elements stay below a single class, so editor-side class fonts (plugins, icon fonts) win.
+            else { $others[] = ':where(.editor-styles-wrapper) ' . $element; }
+        }
+        return $css . implode(',', $headings) . '{font-family:inherit;}' . implode(',', $others) . '{font-family:inherit;}';
     }
-    return $css . implode(',', $selectors) . '{font-family:inherit;}';
+    return 'body{font-family:' . $family . ';}.entry-content{font-family:' . $family . ';}' . implode(',', $elements) . '{font-family:inherit;}';
 }

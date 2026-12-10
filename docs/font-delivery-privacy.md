@@ -13,8 +13,8 @@
 
 プラグインを使ったサイトでは、次の場面でブラウザーが `fonts.raspi0124.dev` に接続します。
 
-- 閲覧者が日本語フォントを使ったページを開いたとき。ブラウザーはそのページで使う書体のフォントファイルだけを取得します。CDN モードがオンでもオフでも接続します。
-- CDN モードがオンのとき。プラグインの CSS もここから取得します。オフのときは CSS をサイト自身から配信します。
+- 閲覧者が、フォントライブラリでインストールしていない日本語フォントを使ったページを開いたとき。ブラウザーはそのページで使う書体のフォントファイルだけを取得します。CDN モードがオンでもオフでも接続します。
+- CDN モードがオンのとき。日本語フォントを使うかどうかや、書体をインストールしたかどうかに関係なく、プラグインの CSS をここから取得します。オフのときは CSS をサイト自身から配信します。
 - 編集者がエディターで日本語フォントを表示したとき。
 - 管理者が設定画面の「配信を確認」で書体を読み込んだときと、WordPress のフォントライブラリで「日本語フォント」の書体をインストールしたとき。
 
@@ -39,7 +39,7 @@
 
 ## 配信を利用できないとき
 
-配信先に接続できないときは、日本語フォントが表示されません。文字はブラウザーの代替フォントで表示されるので、内容は読めます。
+配信先に接続できないときは、配信先から取得する書体が表示されません。文字はブラウザーの代替フォントで表示されるので、内容は読めます。フォントライブラリでサイトにインストールした書体のフォントファイルは、サイトから配信します。
 
 ## 利用条件
 
@@ -55,4 +55,4 @@
 
 ## English summary
 
-The plugin "Japanese Font for WordPress" (WordPress.org slug `japanese-font-for-tinymce`) loads Japanese font files, and CSS when CDN mode is on, from `https://fonts.raspi0124.dev/`. The files are stored in Cloudflare R2 and served through Cloudflare. Visitors' browsers connect to the service when a page uses a Japanese font that is not installed on the site through the WordPress Font Library. Editors and administrators connect to it in the editor, in the delivery check on the settings page, and when they install a font from the "日本語フォント" collection. Each request carries the data a browser normally sends, such as the IP address, User-Agent, and the requested URL. The plugin does not send post content, site settings, or account data, and the service sets no cookies. The operator keeps no access logs of its own; the only records are those Cloudflare keeps by default to deliver the files (see Cloudflare's privacy policy: https://www.cloudflare.com/privacypolicy/). The service is free of charge. Its content and continued availability are not guaranteed, and it may be stopped or changed without notice. The fonts are distributed under their authors' licenses; see `licenses/` and `assets/fonts.json` in the plugin. Contact: tinyjpfont@raspi0124.dev. Bug reports are also accepted at https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues.
+The plugin "Japanese Font for WordPress" (WordPress.org slug `japanese-font-for-tinymce`) loads Japanese font files, and CSS when CDN mode is on, from `https://fonts.raspi0124.dev/`. The files are stored in Cloudflare R2 and served through Cloudflare. Visitors' browsers connect to the service when a page uses a Japanese font that is not installed on the site through the WordPress Font Library. With CDN mode on, pages also load the plugin's CSS from the service, whether or not they use a Japanese font and whether or not fonts are installed. If the service is unreachable, fonts fetched from it are replaced by the browser's fallback fonts, and the text remains readable. Editors and administrators connect to it in the editor, in the delivery check on the settings page, and when they install a font from the "日本語フォント" collection. Each request carries the data a browser normally sends, such as the IP address, User-Agent, and the requested URL. The plugin does not send post content, site settings, or account data, and the service sets no cookies. The operator keeps no access logs of its own; the only records are those Cloudflare keeps by default to deliver the files (see Cloudflare's privacy policy: https://www.cloudflare.com/privacypolicy/). The service is free of charge. Its content and continued availability are not guaranteed, and it may be stopped or changed without notice. The fonts are distributed under their authors' licenses; see `licenses/` and `assets/fonts.json` in the plugin. Contact: tinyjpfont@raspi0124.dev. Bug reports are also accepted at https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues.

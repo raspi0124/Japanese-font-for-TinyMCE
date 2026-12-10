@@ -4,16 +4,16 @@
 Usage:
   check-package.py write      <zip|dir> <manifest>  record every file and its SHA-256
   check-package.py verify     <zip|dir> <manifest>  exit 1 on any missing, extra or changed file
-  check-package.py verify-url <base-url> <manifest> fetch each listed file below base-url
-                                                    (e.g. an SVN tag) and exit 1 on any
-                                                    missing or changed file; extra files
-                                                    are not detected in this mode
+  check-package.py verify-url <base-url> <manifest> walk the directory listings below base-url
+                                                    (e.g. an SVN tag over HTTP), fetch every file
+                                                    and exit 1 on any missing, extra or changed
+                                                    file; exits 1 when a listing cannot be read
 
 The manifest lists "<sha256>  <path>" for every file under japanese-font-for-tinymce/,
 sorted by path. It describes the ZIP that was tested, so the release job can refuse to
 publish anything else.
 """
-import hashlib, sys, urllib.error, urllib.parse, urllib.request, zipfile
+import hashlib, html.parser, sys, urllib.error, urllib.parse, urllib.request, zipfile
 from pathlib import Path
 
 PREFIX = 'japanese-font-for-tinymce/'
@@ -51,16 +51,38 @@ def read_manifest(path):
         raise SystemExit('empty manifest: %s' % path)
     return files
 
-def fetch(base, expected):
+class Links(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+    def handle_starttag(self, tag, attrs):
+        if tag == 'a':
+            href = dict(attrs).get('href') or ''
+            # Entries of a directory listing are relative names; skip parents, queries and other sites.
+            if href and not href.startswith(('../', '/', '?', '#')) and '://' not in href and href != './':
+                self.links.append(href)
+
+def get(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'release-check'}), timeout=60) as response:
+        return response.read(), response.headers.get('Content-Type', '')
+
+def fetch(base, prefix=''):
+    """Every file below base, found through its directory listings (SVN over HTTP, http.server)."""
+    body, kind = get(base.rstrip('/') + '/' + urllib.parse.quote(prefix, safe='/'))
+    if 'html' not in kind:
+        raise SystemExit('no directory listing at %s%s' % (base, prefix))
+    parser = Links()
+    parser.feed(body.decode('utf-8', 'replace'))
+    if not parser.links and not prefix:
+        raise SystemExit('empty or unreadable listing at %s' % base)
     files = {}
-    for name in sorted(expected):
-        url = base.rstrip('/') + '/' + urllib.parse.quote(name, safe='/')
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'release-check'}), timeout=60) as response:
-                files[name] = hashlib.sha256(response.read()).hexdigest()
-        except urllib.error.HTTPError as error:
-            if error.code != 404:
-                raise
+    for href in parser.links:
+        name = prefix + urllib.parse.unquote(href)
+        if href.endswith('/'):
+            files.update(fetch(base, name))
+        else:
+            data, _ = get(base.rstrip('/') + '/' + urllib.parse.quote(name, safe='/'))
+            files[name] = hashlib.sha256(data).hexdigest()
     return files
 
 def main(argv):
@@ -68,7 +90,7 @@ def main(argv):
         raise SystemExit(__doc__)
     if argv[1] == 'verify-url':
         expected = read_manifest(argv[3])
-        actual = fetch(argv[2], expected)
+        actual = fetch(argv[2])
     else:
         actual = entries(argv[2])
     if argv[1] == 'write':

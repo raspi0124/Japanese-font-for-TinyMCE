@@ -1,7 +1,11 @@
 <?php
 if (!defined('ABSPATH')) { exit; }
 function tinyjpfont_presets($data) {
-    if ((string)get_option('tinyjpfont_gutenberg','1') !== '1') { return $data; }
+    $whole=tinyjpfont_font(get_option('tinyjpfont_whole_font','noselect'));
+    if ((string)get_option('tinyjpfont_gutenberg','1') !== '1') {
+        // The site-wide font is a front-end setting: replace the theme's own fonts even without block editor support.
+        return $whole ? $data->update_with(array('version'=>2,'styles'=>tinyjpfont_whole_theme_styles($data->get_data(),'"'.$whole['family'].'", sans-serif'))) : $data;
+    }
     $theme=$data->get_data();
     if (!isset($theme['settings']['typography']['fontFamilies'])) { $theme['settings']['typography']['fontFamilies']=array(); }
     $families=$theme['settings']['typography']['fontFamilies'];
@@ -12,8 +16,7 @@ function tinyjpfont_presets($data) {
         $families[]=array('name'=>$font['label'],'slug'=>$slug,'fontFamily'=>'"'.$font['family'].'", sans-serif');
     }
     $theme=array('version'=>2,'settings'=>array('typography'=>array('fontFamilies'=>$families)));
-    $font=tinyjpfont_font(get_option('tinyjpfont_whole_font','noselect'));
-    if($font){$theme['styles']=tinyjpfont_whole_theme_styles($data->get_data(),'"'.$font['family'].'", sans-serif');}
+    if($whole){$theme['styles']=tinyjpfont_whole_theme_styles($data->get_data(),'"'.$whole['family'].'", sans-serif');}
     return $data->update_with($theme);
 }
 add_filter('wp_theme_json_data_theme','tinyjpfont_presets');

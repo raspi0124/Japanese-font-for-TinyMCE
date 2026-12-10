@@ -3,7 +3,8 @@ name: Release
 # v<version>        publishes: GitHub Release, then WordPress.org SVN trunk and tags/<version>.
 # dryrun-v<version> rehearses the same steps without a Release and without an SVN commit.
 # Both refuse to continue unless the built files match tools/release-manifests/<version>.sha256,
-# the manifest of the ZIP that was tested.
+# the manifest of the ZIP that was tested. The SVN working copy is prepared by 10up in dry-run
+# mode, checked against the same manifest, and only then committed by this workflow.
 on:
   push:
     tags:
@@ -69,7 +70,7 @@ jobs:
             200|301) echo "::error::tags/$VERSION already exists. Check it with tools/check-package.py verify-url instead of rerunning."; exit 1 ;;
             *) echo "::error::could not tell whether tags/$VERSION exists"; exit 1 ;;
           esac
-      - name: Create the GitHub Release, or reuse one with the same files
+      - name: Create the GitHub Release, or reuse a published one with the same files
         if: steps.version.outputs.dry == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,39 +78,61 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           MANIFEST: ${{ steps.version.outputs.manifest }}
         run: |
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+          if state=$(gh release view "$GITHUB_REF_NAME" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"' 2>/dev/null); then
+            # Reuse only a published, final Release whose ZIP matches the manifest.
+            if [ "$state" != "false false" ]; then
+              echo "::error::Release $GITHUB_REF_NAME exists as a draft or prerelease (isDraft isPrerelease: $state). Resolve it by hand, then rerun."
+              exit 1
+            fi
             existing=$(mktemp -d)
-            gh release download "$GITHUB_REF_NAME" -p japanese-font-wordpress.zip -D "$existing"
+            gh release download "$GITHUB_REF_NAME" -p japanese-font-wordpress.zip -D "$existing" \
+              || { echo "::error::Release $GITHUB_REF_NAME has no japanese-font-wordpress.zip"; exit 1; }
             python3 tools/check-package.py verify "$existing/japanese-font-wordpress.zip" "$MANIFEST"
           else
             gh release create "$GITHUB_REF_NAME" "$ZIP" --verify-tag --latest --title "$VERSION" \
               --notes "Japanese Font for WordPress $VERSION. Changes: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md"
           fi
-      - name: WordPress Plugin Deploy
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"')" = "false false"
+      - name: Prepare the SVN working copy (10up in dry-run mode, no commit)
         uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
         with:
-          dry-run: ${{ steps.version.outputs.dry }}
+          dry-run: true
         env:
           BUILD_DIR: .wordpress-org-build/japanese-font-for-tinymce
           VERSION: ${{ steps.version.outputs.version }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-      - name: Check the SVN working copy against the manifest
+      - name: Check the SVN working copy against the manifest before committing
         env:
           VERSION: ${{ steps.version.outputs.version }}
           MANIFEST: ${{ steps.version.outputs.manifest }}
         run: |
-          svn status "$HOME/svn-$SLUG" | head -100
-          python3 tools/check-package.py verify "$HOME/svn-$SLUG/trunk" "$MANIFEST"
-          python3 tools/check-package.py verify "$HOME/svn-$SLUG/tags/$VERSION" "$MANIFEST"
+          cd "$HOME/svn-$SLUG"
+          svn status | tee "$RUNNER_TEMP/svn-status.txt" | head -200
+          # Everything on disk must be scheduled: no unversioned, missing, obstructed or conflicted items.
+          if grep -E '^(\?|!|~|C)' "$RUNNER_TEMP/svn-status.txt"; then echo "::error::the SVN working copy has unscheduled changes"; exit 1; fi
+          python3 "$GITHUB_WORKSPACE/tools/check-package.py" verify trunk "$GITHUB_WORKSPACE/$MANIFEST"
+          python3 "$GITHUB_WORKSPACE/tools/check-package.py" verify "tags/$VERSION" "$GITHUB_WORKSPACE/$MANIFEST"
+      - name: Commit to SVN
+        if: steps.version.outputs.dry == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+        run: |
+          cd "$HOME/svn-$SLUG"
+          svn commit -m "Update to version $VERSION from GitHub" --no-auth-cache --non-interactive --username "$SVN_USERNAME" --password "$SVN_PASSWORD"
       - name: Check the published SVN tag
         if: steps.version.outputs.dry == 'false'
         env:
           VERSION: ${{ steps.version.outputs.version }}
           MANIFEST: ${{ steps.version.outputs.manifest }}
         run: |
+          # svn export lists every file in the tag, so extra files are found as well as missing or changed ones.
           for attempt in 1 2 3; do
-            python3 tools/check-package.py verify-url "https://plugins.svn.wordpress.org/$SLUG/tags/$VERSION" "$MANIFEST" && exit 0
+            out="$RUNNER_TEMP/export-$attempt"
+            if svn export -q --non-interactive "https://plugins.svn.wordpress.org/$SLUG/tags/$VERSION" "$out" \
+              && python3 tools/check-package.py verify "$out" "$MANIFEST"; then exit 0; fi
             sleep 30
           done
           exit 1

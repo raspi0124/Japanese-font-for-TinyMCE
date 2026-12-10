@@ -22,8 +22,8 @@ WordPress 7.1.5 (PHP 8.3) + MariaDB + Classic Editor on loopback, plugin bind-mo
 
 ## Reproducing "update from 4.30"
 Fresh `setup.sh` leaves `tinyjpfont_*` unset, except the one-time marker `tinyjpfont_gutenberg_migrated`, which the plugin
-writes on first load. Unset `tinyjpfont_gutenberg` means enabled. Block editor support is switched on once only where 4.x
-saved its settings page with the box cleared; 3.5-4.30 wrote `tinyjpfont_check_noto` on every save and 5.00 does not.
+writes on first load. Unset `tinyjpfont_gutenberg` means enabled. Block editor support is switched on once only where an earlier
+version (3.x or 4.x) saved its settings page with the box cleared; 3.5-4.30 wrote `tinyjpfont_check_noto` on every save and 5.00 does not.
 To simulate that (the next load turns block editor support on again):
 
     docker compose -f debug/docker-compose.yml run --rm cli option delete tinyjpfont_gutenberg_migrated

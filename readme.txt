@@ -25,15 +25,15 @@ Fonts: Hui, Noto Sans Japanese (DemiLight, Thin, Black), Esenapaj, Honoka Maru G
 
 This plugin would not exist without the font creators who share their work. Please see the source and license information in licenses/ and assets/fonts.json for credits and each font's terms of use.
 
-Development takes place on GitHub. Please report bugs or request additional fonts at https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues.
+Development takes place on GitHub. Please report bugs or request additional fonts in [GitHub Issues](https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues).
 
-The editor script gutenjpfont/dist/blocks.js is compiled. Its source code for this version is in gutenjpfont/src at https://github.com/raspi0124/Japanese-font-for-TinyMCE/tree/v5.00. To build the plugin ZIP, run `npm ci` and `npm run build` in gutenjpfont, then `python3 tools/package.py` in the repository root.
+The editor script gutenjpfont/dist/blocks.js is compiled. Its source code for this version is in gutenjpfont/src in the [v5.00 source](https://github.com/raspi0124/Japanese-font-for-TinyMCE/tree/v5.00). To build the plugin ZIP, run `npm ci` and `npm run build` in gutenjpfont, then `python3 tools/package.py` in the repository root.
 
 == Installation ==
 
 1. Upload the plugin ZIP through Plugins > Add New and activate it.
 2. Open the existing Japanese Font for WordPress settings menu.
-3. Block editor support is enabled by default. If it was saved as disabled on the 4.x settings page, updating to 5.00 turns it on once. If you disable it on the settings page afterwards, it stays disabled.
+3. Block editor support is enabled by default, also after updating on sites that never saved the settings. If it was saved as disabled on the settings page of an earlier version, updating to 5.00 turns it on once. If you disable it on the settings page afterwards, it stays disabled.
 4. In Advanced Editor Tools, add Font Family and Font Sizes to your toolbar if they are not already present.
 
 On supported blocks, reveal Font/Font family through the Typography options menu if it is hidden. The Font Library collection is available through WordPress font management; its location depends on the WordPress version and theme. Installing fonts is optional.
@@ -56,7 +56,11 @@ The complete Japanese fonts can be nearly 12 MB per file. Set both PHP upload_ma
 Open the Japanese Font for WordPress settings, clear "ブロックエディタへの対応を有効化する", and save. Later updates keep this choice. With WP-CLI, run `wp option update tinyjpfont_gutenberg 0`.
 
 = Which elements does the site-wide font change? =
-It sets the font of the page body and the post content area (.entry-content). Paragraphs, headings, list items, links, buttons, form fields, quotes, captions, and table cells inherit it, even if the theme sets their font by element name. Fonts set on these elements with a class, ID, or inline style keep priority, including Additional CSS, child themes, other plugins, and icon fonts such as Dashicons and Font Awesome. With block editor support enabled, block themes use it in place of the theme's own text fonts. To keep another font on .entry-content, set it in Additional CSS or with a more specific rule such as `body .entry-content`.
+It sets the font of the page body. Paragraphs, headings, list items, links, buttons, form fields, quotes, captions, and table cells inherit it. Fonts set on them with a class, ID, or inline style keep priority, including Additional CSS, other plugins, and icon fonts such as Font Awesome.
+
+Block themes: it replaces the theme's text fonts. Fonts saved in Styles (Global Styles) or set in Additional CSS, including on body, take priority.
+
+Classic themes only: it also replaces fonts the theme sets by element name and sets .entry-content. A .entry-content font loaded before the plugin's CSS and, in the editor, a heading font set with a single class are replaced. To keep them, use a more specific rule such as `body .entry-content`.
 
 = What happens if delivery is unavailable? =
 Text uses fallback fonts and remains readable. Use the settings page's explicit delivery check to load and inspect one selected font.
@@ -72,9 +76,9 @@ Settings, posts, and fonts installed through WordPress remain. Reactivation can 
 
 == External service and privacy ==
 
-Font files and optionally CSS are requested from https://fonts.raspi0124.dev/, operated for this plugin using Cloudflare R2. As with any remote asset request, the delivery service receives ordinary request data such as the visitor's IP address. This plugin does not send post content or settings to the service. Fonts explicitly installed through Font Library are delivered by your own site.
+Font files and optionally CSS are requested from fonts.raspi0124.dev, operated for this plugin using Cloudflare R2. As with any remote asset request, the delivery service receives ordinary request data such as the visitor's IP address. This plugin does not send post content or settings to the service. Fonts explicitly installed through Font Library are delivered by your own site.
 
-Privacy policy and terms of use for the font delivery: https://github.com/raspi0124/Japanese-font-for-TinyMCE/blob/dev/docs/font-delivery-privacy.md
+[Privacy policy and terms of use for the font delivery](https://github.com/raspi0124/Japanese-font-for-TinyMCE/blob/dev/docs/font-delivery-privacy.md)
 
 If your site sets a Content-Security-Policy, allow https://fonts.raspi0124.dev in font-src (also in style-src when CDN mode is on, and in connect-src in the admin to install fonts through Font Library). The site-wide font and the legacy block styles are stylesheet files served by your site, so they need no inline styles. WordPress declares fonts installed through Font Library with inline styles, so a policy that blocks inline styles also blocks those declarations.
 
@@ -88,17 +92,17 @@ If your site sets a Content-Security-Policy, allow https://fonts.raspi0124.dev i
 * 対応するWordPressで、段落・見出し・ボタンなどの標準フォント選択に日本語フォントを追加しました。フォントライブラリから必要な書体をサイトにインストールすることもできます（任意）。
 * ブロックエディターの書式ボタンと独自ブロックの保存処理を修正しました。太字・リンク・改行を保ったまま編集でき、独自ブロックを標準の段落に変換する操作も追加しました。
 * Classic Editorのフォント選択とテキスト編集用ボタンを修正しました。他のプラグインが追加したフォント候補や、Advanced Editor Toolsのツールバー配置を引き継ぎます。
-* ブロックテーマでのフォント読み込みと、全体フォントの適用を修正しました。全体フォントは段落・見出し・リンク・ボタン・入力欄にも適用され、テーマの本文の書体を置き換えます。追加CSSや他のプラグインがクラスで指定した書体、アイコン用のフォント、個別に選んだ書体はそのままです。
+* ブロックテーマでのフォント読み込みと、全体フォントの適用を修正しました。全体フォントは段落・見出し・リンク・ボタン・入力欄にも適用され、テーマの本文の書体を置き換えます。優先される書体と、クラシックテーマで置き換わる指定はFAQにあります。
 * 管理画面に意図しないフォントが適用される問題を修正し、設定画面にフォントの読み込みを確認する機能を追加しました。
-* ブロックエディター対応の初期設定を有効にしました。4.xの設定画面で無効にして保存していたサイトでは、更新時に一度だけ有効にします。使わない場合は設定画面で無効にでき、無効にした設定はその後も維持します。
+* ブロックエディター対応の初期設定を有効にしました。設定を保存したことがないサイトでは、更新後も有効です。以前の版の設定画面で無効にして保存していたサイトでは、更新時に一度だけ有効にします。
 
 更新後はページキャッシュを削除してください。
 
-従来の設定画面・独自ブロック・書式ボタンは引き続き利用できます。既存記事を一括で書き換える必要はありません。新しいフォント機能がないWordPressでは従来の操作を利用できます。プラグインを削除しても、設定・投稿・インストール済みフォントは残ります。
+従来の設定画面・独自ブロック・書式ボタンは引き続き利用できます。新しいフォント機能がないWordPressでは従来の操作を利用できます。
 
-4.30以前の変更履歴と、開発版（5.00-dev.2〜5.00-dev.9）ごとの変更は、GitHubの https://github.com/raspi0124/Japanese-font-for-TinyMCE/blob/dev/CHANGELOG.md にあります。
+4.30以前の変更履歴と、開発版（5.00-dev.2〜5.00-dev.9）ごとの変更は、GitHubの[CHANGELOG.md](https://github.com/raspi0124/Japanese-font-for-TinyMCE/blob/dev/CHANGELOG.md)にあります。
 
 == Upgrade Notice ==
 
 = 5.00 =
-フォントの配信先を変更しました。4.xで無効にしていたブロックエディター対応は、一度だけ有効になります（設定画面で無効にできます）。全体フォントは段落・見出し・ボタンなどにも適用されます。更新後はページキャッシュを削除してください。
+フォントの配信先を変更しました。ブロックエディター対応は初期設定で有効です。以前の版で無効にして保存していた場合も、一度だけ有効になります（設定画面で無効にできます）。全体フォントは段落・見出し・ボタンなどにも適用されます。更新後はページキャッシュを削除してください。

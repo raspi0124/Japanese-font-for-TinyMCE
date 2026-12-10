@@ -48,7 +48,7 @@ class JapaneseFontTinyMCE {
     }
     /**
      * Updates do not run activation hooks, so this runs on the first load after the update.
-     * Only sites whose settings were saved in 4.x are switched on: the 3.5-4.30 settings page
+     * Only sites whose settings were saved in an earlier version (3.5-4.30) are switched on: that settings page
      * wrote tinyjpfont_check_noto on every save, and 5.00 no longer writes it. Other sites keep
      * their value (an unsaved option means enabled). Later choices are kept because of the marker.
      */
