@@ -13,20 +13,32 @@ function tinyjpfont_presets($data) {
     }
     $theme=array('version'=>2,'settings'=>array('typography'=>array('fontFamilies'=>$families)));
     $font=tinyjpfont_font(get_option('tinyjpfont_whole_font','noselect'));
-    if($font){$theme['styles']['typography']['fontFamily']='"'.$font['family'].'", sans-serif';}
+    if($font){$theme['styles']=tinyjpfont_whole_theme_styles($data->get_data(),'"'.$font['family'].'", sans-serif');}
     return $data->update_with($theme);
 }
 add_filter('wp_theme_json_data_theme','tinyjpfont_presets');
 
+/**
+ * The site-wide font replaces the theme's own text fonts (theme origin only). Fonts chosen in
+ * Global Styles (user origin), block settings, or CSS classes keep priority. Elements and blocks
+ * the theme leaves unset inherit from the root, so only the theme's explicit choices are replaced.
+ */
+function tinyjpfont_whole_theme_styles($raw, $family) {
+    $styles=array('typography'=>array('fontFamily'=>$family));
+    foreach (array('heading','h1','h2','h3','h4','h5','h6','button','link','caption','cite') as $element) {
+        if (isset($raw['styles']['elements'][$element]['typography']['fontFamily'])) { $styles['elements'][$element]['typography']['fontFamily']=$family; }
+    }
+    foreach (array('core/paragraph','core/heading','core/list','core/quote','core/pullquote','core/button','core/navigation','core/site-title','core/site-tagline','core/post-title') as $block) {
+        if (isset($raw['styles']['blocks'][$block]['typography']['fontFamily'])) { $styles['blocks'][$block]['typography']['fontFamily']=$family; }
+    }
+    return $styles;
+}
+
 function tinyjpfont_editor_whole_font() {
     if (!is_admin()) { return; }
-    $font=tinyjpfont_font(get_option('tinyjpfont_whole_font','noselect'));
-    if (!$font) { return; }
-    $explicit='.noto,.huiji,.honokamaru,.tinyjpfont_noto,.tinyjpfont_huiji,.wp-block-tinyjpfont-noto,.wp-block-tinyjpfont-huiji,[class*="-font-family"],[style*="font-family"]';
-    $css='.editor-styles-wrapper{font-family:"'.$font['family'].'",sans-serif !important;}';
-    $css.='.editor-styles-wrapper :where(p,h1,h2,h3,h4,h5,h6,li,button,a):not(:where('.$explicit.')){font-family:inherit !important;}';
-    wp_register_style('tinyjpfont-editor-whole',false,array(),JapaneseFontTinyMCE::VERSION);
-    wp_enqueue_style('tinyjpfont-editor-whole');wp_add_inline_style('tinyjpfont-editor-whole',$css);
+    $url=tinyjpfont_whole_css_url('editor');
+    if ($url==='') { return; }
+    wp_enqueue_style('tinyjpfont-editor-whole',$url,array(),JapaneseFontTinyMCE::VERSION);
 }
 add_action('enqueue_block_assets','tinyjpfont_editor_whole_font',100);
 

@@ -1,19 +1,18 @@
 <?php
 if (!defined('ABSPATH')) { exit; }
-function tinyjpfont_whole_css() {
+/** Stylesheet URL for the site-wide font, or '' when none is selected. */
+function tinyjpfont_whole_css_url($scope = '') {
     $font=tinyjpfont_font(get_option('tinyjpfont_whole_font','noselect'));
     if (!$font) { return ''; }
-    $family='"'.$font['family'].'",sans-serif';
-    // Keep explicit content choices and icon/admin-toolbar fonts intact.
-    $explicit='.noto,.huiji,.honokamaru,.tinyjpfont_noto,.tinyjpfont_huiji,.wp-block-tinyjpfont-noto,.wp-block-tinyjpfont-huiji,[class*="-font-family"],[style*="font-family"]';
-    $text='p,h1,h2,h3,h4,h5,h6,li,button,a,blockquote,figcaption,td,th,input,select,textarea,.site-title,.site-description';
-    return 'body{font-family:'.$family.';}body .entry-content:not(:where('.$explicit.')),body .wp-site-blocks:not(:where('.$explicit.')){font-family:'.$family.';}body :where('.$text.'):not(:where('.$explicit.',#wpadminbar *)){font-family:inherit !important;}';
+    $args=array('fn'=>$font['id']);
+    if ($scope!=='') { $args['scope']=$scope; }
+    return add_query_arg($args, plugins_url('whole-font-css.php', dirname(__DIR__) . '/japanese-tinymce.php'));
 }
 function tinyjpfont_whole_assets() {
-    $css=tinyjpfont_whole_css();
-    if ($css==='') { return; }
-    wp_register_style('tinyjpfont-whole-font',false,array(),JapaneseFontTinyMCE::VERSION);
-    wp_enqueue_style('tinyjpfont-whole-font');wp_add_inline_style('tinyjpfont-whole-font',$css);
+    $url=tinyjpfont_whole_css_url();
+    if ($url==='') { return; }
+    // Priority 100 prints this after theme styles, so it replaces their bare element rules.
+    wp_enqueue_style('tinyjpfont-whole-font',$url,array(),JapaneseFontTinyMCE::VERSION);
 }
 add_action('wp_enqueue_scripts','tinyjpfont_whole_assets',100);
 add_filter('wp_kses_allowed_html',function($allowed,$context){

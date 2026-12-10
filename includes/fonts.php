@@ -34,3 +34,17 @@ function tinyjpfont_face_css() {
     }
     return $css;
 }
+/**
+ * Site-wide font rules, served as a same-origin stylesheet by whole-font-css.php.
+ * Plain type selectors without !important: class, ID, attribute and inline font choices
+ * (Additional CSS, child themes, plugins, icon fonts) keep priority, while theme rules
+ * written for the bare elements are replaced because this sheet is printed after them.
+ */
+function tinyjpfont_whole_font_css($font, $editor = false) {
+    $family = '"' . $font['family'] . '",sans-serif';
+    $root = $editor ? 'html .editor-styles-wrapper' : 'body';
+    $prefix = $editor ? 'html .editor-styles-wrapper ' : '';
+    $selectors = array();
+    foreach (array('p','h1','h2','h3','h4','h5','h6','li','a','button','input','select','textarea','blockquote','figcaption','td','th') as $element) { $selectors[] = $prefix . $element; }
+    return $root . '{font-family:' . $family . ';}' . implode(',', $selectors) . '{font-family:inherit;}';
+}

@@ -46,10 +46,17 @@ class JapaneseFontTinyMCE {
             require_once __DIR__ . '/gutenjpfont/gutenjpfont.php';
         }
     }
-    // Updates do not run activation hooks, so 4.x sites are switched on their first load. Later choices are kept.
+    /**
+     * Updates do not run activation hooks, so this runs on the first load after the update.
+     * Only sites whose settings were saved in 4.x are switched on: the 3.5-4.30 settings page
+     * wrote tinyjpfont_check_noto on every save, and 5.00 no longer writes it. Other sites keep
+     * their value (an unsaved option means enabled). Later choices are kept because of the marker.
+     */
     private function enable_block_editor_once() {
         if (get_option(self::OPT_GUTENBERG_MIGRATED)) { return; }
-        update_option(self::OPT_GUTENBERG_ENABLED, '1');
+        if (get_option('tinyjpfont_check_noto', null) !== null && (string) get_option(self::OPT_GUTENBERG_ENABLED, '1') !== '1') {
+            update_option(self::OPT_GUTENBERG_ENABLED, '1');
+        }
         update_option(self::OPT_GUTENBERG_MIGRATED, '1');
     }
     public function init() {
@@ -65,8 +72,8 @@ class JapaneseFontTinyMCE {
     }
     public function register_and_enqueue_style() {
         wp_enqueue_style('tinyjpfont-styles', $this->style_url(), array(), self::VERSION);
-        // As in 4.30, the legacy block classes outrank theme paragraph fonts.
-        wp_add_inline_style('tinyjpfont-styles', '.wp-block-tinyjpfont-noto,.tinyjpfont_noto{font-family:"Noto Sans Japanese",sans-serif!important}.wp-block-tinyjpfont-huiji,.tinyjpfont_huiji{font-family:"Huifont",sans-serif!important}');
+        // Local in both CDN modes, so Content-Security-Policy needs no inline styles for it.
+        wp_enqueue_style('tinyjpfont-legacy-blocks', plugins_url('assets/legacy-blocks.css', __FILE__), array('tinyjpfont-styles'), self::VERSION);
         if (defined('TINYJPFONT_ASSET_BASE_URL')) { wp_add_inline_style('tinyjpfont-styles', tinyjpfont_face_css()); }
         if (function_exists('tinyjpfont_local_face_css')) { wp_add_inline_style('tinyjpfont-styles',tinyjpfont_local_face_css()); }
     }
@@ -76,7 +83,7 @@ class JapaneseFontTinyMCE {
     public function footer() {
         if ((string) get_option(self::OPT_LOAD_IN_FOOTER, '0') === '1') {
             $this->register_and_enqueue_style();
-            wp_print_styles('tinyjpfont-styles');
+            wp_print_styles(array('tinyjpfont-styles', 'tinyjpfont-legacy-blocks'));
         }
     }
     public function block_assets() {

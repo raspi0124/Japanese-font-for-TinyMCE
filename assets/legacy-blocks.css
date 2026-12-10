@@ -1,0 +1,3 @@
+/* As in 4.30, the legacy block classes outrank theme paragraph fonts. Served locally in both CDN modes. */
+.wp-block-tinyjpfont-noto,.tinyjpfont_noto{font-family:"Noto Sans Japanese",sans-serif!important}
+.wp-block-tinyjpfont-huiji,.tinyjpfont_huiji{font-family:"Huifont",sans-serif!important}

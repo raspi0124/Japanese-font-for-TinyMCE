@@ -20,12 +20,17 @@ WordPress 7.1.5 (PHP 8.3) + MariaDB + Classic Editor on loopback, plugin bind-mo
 `run-check.sh` writes `<LABEL>-<part>.json` and screenshots to `$OUT`: registered blocks/formats, fonts actually used
 (Chromium platform fonts), 4xx responses, page errors; Classic also reports `#_wpnonce` count and the autosave result.
 
-## Reproducing "update from 4.30" (unsaved options)
-Fresh `setup.sh` leaves `tinyjpfont_*` unset, except `tinyjpfont_gutenberg` and its one-time marker, which the plugin writes
-on first load. To get back to "never saved" (the next load turns block editor support on again):
+## Reproducing "update from 4.30"
+Fresh `setup.sh` leaves `tinyjpfont_*` unset, except the one-time marker `tinyjpfont_gutenberg_migrated`, which the plugin
+writes on first load. Unset `tinyjpfont_gutenberg` means enabled. Block editor support is switched on once only where 4.x
+saved its settings page with the box cleared; 3.5-4.30 wrote `tinyjpfont_check_noto` on every save and 5.00 does not.
+To simulate that (the next load turns block editor support on again):
 
-    docker compose -f debug/docker-compose.yml run --rm cli option delete tinyjpfont_gutenberg tinyjpfont_gutenberg_migrated tinyjpfont_head tinyjpfont_check_cdn tinyjpfont_select
+    docker compose -f debug/docker-compose.yml run --rm cli option delete tinyjpfont_gutenberg_migrated
+    docker compose -f debug/docker-compose.yml run --rm cli option update tinyjpfont_gutenberg 0
+    docker compose -f debug/docker-compose.yml run --rm cli option update tinyjpfont_check_noto 0
 
+WP-CLI loads the plugin, so read the state before the next load with `--skip-plugins`.
 To simulate a saved footer setting: `... cli option update tinyjpfont_head 1`.
 `legacy` is recreated by `setup.sh` if missing; recreate by hand with
 `docker compose -f debug/docker-compose.yml run --rm -T cli post create - --post_title=legacy --post_name=legacy --post_status=publish --post_author=1 < debug/legacy-content.html`.

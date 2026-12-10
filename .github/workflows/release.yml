@@ -1,14 +1,30 @@
 name: Release
 
+# v<version>        publishes: GitHub Release, then WordPress.org SVN trunk and tags/<version>.
+# dryrun-v<version> rehearses the same steps without a Release and without an SVN commit.
+# Both refuse to continue unless the built files match tools/release-manifests/<version>.sha256,
+# the manifest of the ZIP that was tested.
 on:
   push:
     tags:
       - "v*"
+      - "dryrun-v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: write
+    env:
+      SLUG: japanese-font-for-tinymce
+      ZIP: .artifacts/japanese-font-wordpress.zip
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,34 +35,81 @@ jobs:
       - run: npm ci && npm run build
         working-directory: gutenjpfont
       - run: python3 tools/package.py
-      - name: Create release
-        id: create_release
-        uses: actions/create-release@v1.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
-        with:
-          tag_name: ${{ github.ref }}
-          release_name: Release ${{ github.ref }}
-          draft: false
-          prerelease: false
-      - name: Upload Release Asset
-        id: upload-release-asset
-        uses: actions/upload-release-asset@v1.0.1
-        env:
-          GITHUB_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: .artifacts/japanese-font-wordpress.zip
-          asset_name: japanese-font-wordpress.zip
-          asset_content_type: application/zip
-      - name: Prepare WordPress.org package
+      - name: Resolve version
+        id: version
         run: |
-          mkdir -p .wordpress-org-build
-          unzip -q .artifacts/japanese-font-wordpress.zip -d .wordpress-org-build
+          case "$GITHUB_REF_NAME" in
+            dryrun-v*) version="${GITHUB_REF_NAME#dryrun-v}"; dry=true ;;
+            v*) version="${GITHUB_REF_NAME#v}"; dry=false ;;
+            *) echo "::error::unexpected tag $GITHUB_REF_NAME"; exit 1 ;;
+          esac
+          printf 'version=%s\ndry=%s\nmanifest=tools/release-manifests/%s.sha256\n' "$version" "$dry" "$version" >> "$GITHUB_OUTPUT"
+          echo "version=$version dry-run=$dry commit=$GITHUB_SHA"
+      - name: Check the package against the tested manifest
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          MANIFEST: ${{ steps.version.outputs.manifest }}
+        run: |
+          test -f "$MANIFEST" || { echo "::error::$MANIFEST is missing"; exit 1; }
+          sha256sum "$ZIP"
+          python3 tools/check-package.py verify "$ZIP" "$MANIFEST"
+          rm -rf .wordpress-org-build && mkdir .wordpress-org-build
+          unzip -q "$ZIP" -d .wordpress-org-build
+          python3 tools/check-package.py verify .wordpress-org-build "$MANIFEST"
+          grep -qxF " * Version: $VERSION" ".wordpress-org-build/$SLUG/japanese-tinymce.php"
+          grep -qxF "Stable tag: $VERSION" ".wordpress-org-build/$SLUG/readme.txt"
+      - name: Stop if the SVN tag already exists
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://plugins.svn.wordpress.org/$SLUG/tags/$VERSION/")
+          echo "tags/$VERSION: HTTP $code"
+          case "$code" in
+            404) ;;
+            200|301) echo "::error::tags/$VERSION already exists. Check it with tools/check-package.py verify-url instead of rerunning."; exit 1 ;;
+            *) echo "::error::could not tell whether tags/$VERSION exists"; exit 1 ;;
+          esac
+      - name: Create the GitHub Release, or reuse one with the same files
+        if: steps.version.outputs.dry == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+          MANIFEST: ${{ steps.version.outputs.manifest }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            existing=$(mktemp -d)
+            gh release download "$GITHUB_REF_NAME" -p japanese-font-wordpress.zip -D "$existing"
+            python3 tools/check-package.py verify "$existing/japanese-font-wordpress.zip" "$MANIFEST"
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" --verify-tag --latest --title "$VERSION" \
+              --notes "Japanese Font for WordPress $VERSION. Changes: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md"
+          fi
       - name: WordPress Plugin Deploy
-        uses: 10up/action-wordpress-plugin-deploy@stable
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        with:
+          dry-run: ${{ steps.version.outputs.dry }}
         env:
           BUILD_DIR: .wordpress-org-build/japanese-font-for-tinymce
+          VERSION: ${{ steps.version.outputs.version }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-          SLUG: japanese-font-for-tinymce # optional, remove if GitHub repo name matches SVN slug, including capitalization
+      - name: Check the SVN working copy against the manifest
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          MANIFEST: ${{ steps.version.outputs.manifest }}
+        run: |
+          svn status "$HOME/svn-$SLUG" | head -100
+          python3 tools/check-package.py verify "$HOME/svn-$SLUG/trunk" "$MANIFEST"
+          python3 tools/check-package.py verify "$HOME/svn-$SLUG/tags/$VERSION" "$MANIFEST"
+      - name: Check the published SVN tag
+        if: steps.version.outputs.dry == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          MANIFEST: ${{ steps.version.outputs.manifest }}
+        run: |
+          for attempt in 1 2 3; do
+            python3 tools/check-package.py verify-url "https://plugins.svn.wordpress.org/$SLUG/tags/$VERSION" "$MANIFEST" && exit 0
+            sleep 30
+          done
+          exit 1
