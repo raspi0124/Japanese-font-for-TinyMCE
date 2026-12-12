@@ -4,7 +4,7 @@ Tags: fonts, Japanese, TinyMCE, Gutenberg
 Requires at least: 5.1
 Requires PHP: 5.6
 Tested up to: 7.2
-Stable tag: 5.00
+Stable tag: 5.01
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ Fonts can be chosen from the standard font menu of blocks, installed through the
 This plugin could not exist without the creators of the fonts. Development takes place on GitHub; please report bugs or request fonts in [GitHub Issues](https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues). The source of the compiled gutenjpfont/dist/blocks.js is in the [v5.00 source](https://github.com/raspi0124/Japanese-font-for-TinyMCE/tree/v5.00) (gutenjpfont/src).
 
 == Installation ==
-Same as other plugins. Block editor support is on by default, including sites that never saved the settings. If it was saved as off in an earlier version, 5.00 turns it on once; you can turn it off again on the settings page.
+Same as other plugins. Block editor support is on by default; you can turn it off on the settings page.
 
 == Frequently Asked Questions ==
 Q ;The plugin does not work
@@ -42,10 +42,12 @@ A ;Include the query string of whole-font-css.php in the cache key, or exclude t
 == External service and privacy ==
 Font files, and the CSS when CDN mode is on, are loaded from fonts.raspi0124.dev (Cloudflare R2). The service receives ordinary request data such as the visitor's IP address; the plugin sends no post content or settings. Fonts installed through the Font Library are served by your site unless inline styles are blocked. [Privacy policy and terms of use](https://github.com/raspi0124/Japanese-font-for-TinyMCE/blob/dev/docs/font-delivery-privacy.md)
 
-With a Content-Security-Policy, allow https://fonts.raspi0124.dev in font-src, also in style-src when CDN mode is on, and in connect-src to install fonts through the Font Library. If the policy blocks inline styles, installed fonts are also loaded from fonts.raspi0124.dev.
+With a Content-Security-Policy, allow https://fonts.raspi0124.dev in font-src, also in style-src when CDN mode is on, and in connect-src to install fonts through the Font Library.
 
 == Changelog ==
-Version 5.00: Moved font delivery to fonts.raspi0124.dev, added Japanese fonts to the block editor's font menu and the Font Library, and fixed editor and site-wide font bugs. Block editor support is now on by default. Please clear your page cache after updating.
+Version 5.01: Reworded the update notice and settings screen.
+
+Version 5.00: Moved font delivery to fonts.raspi0124.dev, added Japanese fonts to the block editor's font menu and the Font Library, and fixed editor and site-wide font bugs. Block editor support is now on by default.
 
 Version 4.30: Fixed existing vulnerabilities & bugs.
 
@@ -53,5 +55,5 @@ Older versions: [CHANGELOG.md](https://github.com/raspi0124/Japanese-font-for-Ti
 
 == Upgrade Notice ==
 
-= 5.00 =
-New font delivery host and block editor support on by default (turned on once if it was saved as off). Where supported, the site-wide font also applies to headings, buttons, form fields and more. Please clear your page cache after updating.
+= 5.01 =
+Fonts are now delivered from fonts.raspi0124.dev, and block editor support is on by default. The site-wide font also applies to headings, buttons and form fields.

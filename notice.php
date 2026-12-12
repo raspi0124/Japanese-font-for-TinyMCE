@@ -8,9 +8,17 @@ add_action('admin_init', function () {
     foreach ($ids as $query=>$meta) { if (isset($_GET[$query]) && check_admin_referer('tinyjpfont_dismiss_'.$query)) { update_user_meta(get_current_user_id(),$meta,'true'); } }
 });
 
-/** One dismissible announcement per user for the 5.00 release series. */
+/**
+ * Sites that already ran 5.00 have seen its notice, so only other sites get the 5.0x notice.
+ * Run before the 5.00 marker is written: 5.00 wrote tinyjpfont_gutenberg_migrated on its first load.
+ */
+function tinyjpfont_record_notice_audience() {
+    if (get_option('tinyjpfont_notice_audience', null) !== null) { return; }
+    add_option('tinyjpfont_notice_audience', get_option(JapaneseFontTinyMCE::OPT_GUTENBERG_MIGRATED) ? 'seen' : 'show');
+}
+/** One dismissible announcement per user for the 5.0x release series. */
 function tinyjpfont_show_upgrade_notice() {
-    return current_user_can('manage_options') && !get_user_meta(get_current_user_id(), 'tinyjpfont_500_notice_dismissed', true);
+    return get_option('tinyjpfont_notice_audience') === 'show' && current_user_can('manage_options') && !get_user_meta(get_current_user_id(), 'tinyjpfont_500_notice_dismissed', true);
 }
 add_action('admin_post_tinyjpfont_dismiss_upgrade', function () {
     if (!current_user_can('manage_options')) { wp_die(esc_html__('You are not allowed to change these settings.', 'japanese-font-for-tinymce'), '', array('response' => 403)); }
@@ -31,11 +39,11 @@ function tinyjpfont_settings_news() {
     <div class="notice notice-info tinyjpfont-news">
     <p><strong><?php printf(esc_html__('Japanese Font for WordPress %sのお知らせ','japanese-font-for-tinymce'), esc_html(JapaneseFontTinyMCE::VERSION)); ?></strong></p>
     <ul class="tinyjpfont-news-list">
-    <li><?php esc_html_e('フォント配信先をfonts.raspi0124.devに変更（Content-Security-Policyを設定している場合はfont-srcに、CDNモードではstyle-srcにも追加してください）','japanese-font-for-tinymce'); ?></li>
+    <li><?php esc_html_e('フォント配信先をfonts.raspi0124.devに変更','japanese-font-for-tinymce'); ?></li>
     <li><?php esc_html_e('段落や見出しなどの標準のフォント選択に日本語フォントを追加、フォントライブラリに対応','japanese-font-for-tinymce'); ?></li>
-    <li><?php esc_html_e('ブロックエディター対応を初期設定で有効化（設定を保存していないサイトも有効になります。以前の版で無効にして保存していた場合も一度だけ有効にしました）','japanese-font-for-tinymce'); ?></li>
-    <li><?php esc_html_e('全体フォントを見出し・リンク・ボタン・入力欄にも適用（クラスやグローバルスタイル・追加CSSで指定した書体は優先。クラシックテーマでは、先に読み込まれる.entry-contentの指定と、編集画面で見出しにクラス1つで指定した書体は置き換わります）','japanese-font-for-tinymce'); ?></li>
-    <li><?php esc_html_e('ブロックエディター・Classic Editorの不具合修正等。更新後はページキャッシュを削除してください','japanese-font-for-tinymce'); ?></li>
+    <li><?php esc_html_e('ブロックエディター対応を初期設定で有効化','japanese-font-for-tinymce'); ?></li>
+    <li><?php esc_html_e('全体フォントを見出し・リンク・ボタン・入力欄にも適用','japanese-font-for-tinymce'); ?></li>
+    <li><?php esc_html_e('ブロックエディター・Classic Editorの不具合修正等','japanese-font-for-tinymce'); ?></li>
     </ul>
     <p><a href="<?php echo esc_url(admin_url('admin.php?page=tinyjpfont')); ?>"><?php esc_html_e('フォントの設定','japanese-font-for-tinymce'); ?></a> · <a href="<?php echo esc_url(plugins_url('readme.txt', __FILE__)); ?>"><?php esc_html_e('変更履歴','japanese-font-for-tinymce'); ?></a></p>
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
