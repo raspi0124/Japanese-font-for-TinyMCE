@@ -56,4 +56,4 @@ Older versions: [CHANGELOG.md](https://github.com/raspi0124/Japanese-font-for-Ti
 == Upgrade Notice ==
 
 = 5.01 =
-Fonts are now delivered from fonts.raspi0124.dev, and block editor support is on by default. The site-wide font also applies to headings, buttons and form fields.
+Fonts are now delivered from fonts.raspi0124.dev, and block editor support is on by default. If you have set a site-wide font, it also applies to headings, buttons and form fields.

@@ -50,9 +50,9 @@ function tinyjpfont_options_page() {
     if (wp_max_upload_size() < $maximum) { ?>
     <div class="notice notice-info inline"><p><?php printf(esc_html__('このサイトのアップロード上限は %1$s です。Font Libraryで最大 %2$s のフォントを保存するには、上限を16MB以上にしてください。','japanese-font-for-tinymce'),esc_html(size_format(wp_max_upload_size(),1)),esc_html(size_format($maximum,1))); ?></p></div>
     <?php } } ?>
-    <h2><?php esc_html_e('フォント配信テスト','japanese-font-for-tinymce'); ?></h2><p><?php esc_html_e('書体を選んで確認すると、その書体だけを読み込みます。','japanese-font-for-tinymce'); ?></p>
-    <select id="tinyjpfont-diagnostic-font" aria-label="<?php esc_attr_e('確認する書体','japanese-font-for-tinymce'); ?>"><?php foreach(tinyjpfont_fonts() as $font) { ?><option value="<?php echo esc_attr($font['family']); ?>"><?php echo esc_html($font['label']); ?></option><?php } ?></select>
-    <button type="button" class="button" id="tinyjpfont-diagnostic-run"><?php esc_html_e('配信を確認','japanese-font-for-tinymce'); ?></button><p id="tinyjpfont-diagnostic-result" role="status" aria-live="polite"></p>
+    <h2><?php esc_html_e('フォント配信テスト','japanese-font-for-tinymce'); ?></h2><p><?php esc_html_e('書体を選んでテストすると、その書体だけを読み込みます。','japanese-font-for-tinymce'); ?></p>
+    <select id="tinyjpfont-diagnostic-font" aria-label="<?php esc_attr_e('テストする書体','japanese-font-for-tinymce'); ?>"><?php foreach(tinyjpfont_fonts() as $font) { ?><option value="<?php echo esc_attr($font['family']); ?>"><?php echo esc_html($font['label']); ?></option><?php } ?></select>
+    <button type="button" class="button" id="tinyjpfont-diagnostic-run"><?php esc_html_e('配信をテスト','japanese-font-for-tinymce'); ?></button><p id="tinyjpfont-diagnostic-result" role="status" aria-live="polite"></p>
     </div>
     <?php
 }

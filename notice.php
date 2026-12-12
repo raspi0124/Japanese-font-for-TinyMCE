@@ -14,7 +14,11 @@ add_action('admin_init', function () {
  */
 function tinyjpfont_record_notice_audience() {
     if (get_option('tinyjpfont_notice_audience', null) !== null) { return; }
-    add_option('tinyjpfont_notice_audience', get_option(JapaneseFontTinyMCE::OPT_GUTENBERG_MIGRATED) ? 'seen' : 'show');
+    $value = get_option(JapaneseFontTinyMCE::OPT_GUTENBERG_MIGRATED) ? 'seen' : 'show';
+    // add_option() overwrites a row another request has just written; INSERT IGNORE keeps the first value.
+    global $wpdb;
+    $wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'yes')", 'tinyjpfont_notice_audience', $value));
+    wp_cache_delete('alloptions', 'options'); wp_cache_delete('notoptions', 'options'); wp_cache_delete('tinyjpfont_notice_audience', 'options');
 }
 /** One dismissible announcement per user for the 5.0x release series. */
 function tinyjpfont_show_upgrade_notice() {
