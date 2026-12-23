@@ -19,7 +19,6 @@ require_once __DIR__ . '/includes/modern.php';
 require_once __DIR__ . '/includes/font-library.php';
 class JapaneseFontTinyMCE {
     const VERSION = '5.01';
-    const OPT_CDN_ENABLED = 'tinyjpfont_check_cdn';
     const OPT_FONT_MODE = 'tinyjpfont_select';
     const OPT_GUTENBERG_ENABLED = 'tinyjpfont_gutenberg';
     const OPT_GUTENBERG_MIGRATED = 'tinyjpfont_gutenberg_migrated';
@@ -66,14 +65,11 @@ class JapaneseFontTinyMCE {
     }
     private function style_url() {
         $name = (string) get_option(self::OPT_FONT_MODE, '0') === '1' ? 'addfont_lite.css' : 'addfont.css';
-        if ((string) get_option(self::OPT_CDN_ENABLED, '0') === '1') {
-            return 'https://fonts.raspi0124.dev/v1/css/3/' . $name;
-        }
         return plugins_url($name, __FILE__);
     }
     public function register_and_enqueue_style() {
         wp_enqueue_style('tinyjpfont-styles', $this->style_url(), array(), self::VERSION);
-        // Local in both CDN modes, so Content-Security-Policy needs no inline styles for it.
+        // Local, so Content-Security-Policy needs no inline styles for it.
         wp_enqueue_style('tinyjpfont-legacy-blocks', plugins_url('assets/legacy-blocks.css', __FILE__), array('tinyjpfont-styles'), self::VERSION);
         if (defined('TINYJPFONT_ASSET_BASE_URL')) { wp_add_inline_style('tinyjpfont-styles', tinyjpfont_face_css()); }
         if (function_exists('tinyjpfont_local_face_css')) { wp_add_inline_style('tinyjpfont-styles',tinyjpfont_local_face_css()); }

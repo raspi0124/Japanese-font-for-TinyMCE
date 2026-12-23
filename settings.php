@@ -9,10 +9,9 @@ function tinyjpfont_save_settings() {
     if (!isset($_GET['page']) || $_GET['page'] !== 'tinyjpfont' || !isset($_POST['tinyjpfont_select'])) { return; }
     if (!current_user_can('manage_options')) { wp_die(esc_html__('You are not allowed to change these settings.', 'japanese-font-for-tinymce'), '', array('response'=>403)); }
     check_admin_referer('tinyjpfont_settings_action');
-    foreach (array('tinyjpfont_select','tinyjpfont_head') as $key) {
+    foreach (array('tinyjpfont_select','tinyjpfont_head','tinyjpfont_gutenberg') as $key) {
         update_option($key, isset($_POST[$key]) && $_POST[$key] === '1' ? '1' : '0');
     }
-    foreach (array('tinyjpfont_check_cdn','tinyjpfont_gutenberg') as $key) { update_option($key, isset($_POST[$key]) && $_POST[$key] === '1' ? '1' : '0'); }
     foreach (array('tinyjpfont_default_font'=>'Noto Sans Japanese','tinyjpfont_whole_font'=>'noselect') as $key=>$default) {
         $value = isset($_POST[$key]) && is_string($_POST[$key]) ? wp_unslash($_POST[$key]) : '';
         $font = tinyjpfont_font($value);
@@ -33,7 +32,6 @@ function tinyjpfont_options_page() {
     <tr><th><label for="tinyjpfont_select"><?php esc_html_e('フォントロードモード','japanese-font-for-tinymce'); ?></label></th><td>
     <select id="tinyjpfont_select" name="tinyjpfont_select"><option value="0" <?php selected(get_option('tinyjpfont_select','0'),'0'); ?>>通常版</option><option value="1" <?php selected(get_option('tinyjpfont_select','0'),'1'); ?>>軽量版</option></select>
     <p class="description"><?php esc_html_e('軽量版は最低限のフォント（ふい字、Noto Sans Japanese）のみを候補にします。既存記事の書体は引き続き表示します。','japanese-font-for-tinymce'); ?></p></td></tr>
-    <tr><th><?php esc_html_e('CDNモード','japanese-font-for-tinymce'); ?></th><td><label><input id="tinyjpfont_check_cdn" name="tinyjpfont_check_cdn" value="1" type="checkbox" <?php checked(get_option('tinyjpfont_check_cdn','0'),'1'); ?>><?php esc_html_e('CSSをCDNから読み込む','japanese-font-for-tinymce'); ?></label><p class="description"><?php esc_html_e('オフの場合はCSSをこのサイトから配信します。フォントファイルはFont Libraryでインストールした書体を除きfonts.raspi0124.devから配信します。','japanese-font-for-tinymce'); ?></p></td></tr>
     <tr><th><label for="tinyjpfont_head"><?php esc_html_e('読み込み場所指定モード','japanese-font-for-tinymce'); ?></label></th><td><select id="tinyjpfont_head" name="tinyjpfont_head"><option value="0" <?php selected(get_option('tinyjpfont_head','0'),'0'); ?>><?php esc_html_e('ヘッダーで読み込む','japanese-font-for-tinymce'); ?></option><option value="1" <?php selected(get_option('tinyjpfont_head','0'),'1'); ?>><?php esc_html_e('フッターで読み込む','japanese-font-for-tinymce'); ?></option></select></td></tr>
     <tr><th><?php esc_html_e('ブロックエディタ(Gutenberg)対応機能の有効化','japanese-font-for-tinymce'); ?></th><td><label><input id="tinyjpfont_gutenberg" name="tinyjpfont_gutenberg" value="1" type="checkbox" <?php checked(get_option('tinyjpfont_gutenberg','1'),'1'); ?>><?php esc_html_e('ブロックエディタへの対応を有効化する','japanese-font-for-tinymce'); ?></label></td></tr>
     <?php foreach (array('tinyjpfont_default_font'=>__('デフォルトフォント (TinyMCEエディタ)','japanese-font-for-tinymce'),'tinyjpfont_whole_font'=>__('ウェブサイト全体適用フォント','japanese-font-for-tinymce')) as $key=>$title) { ?>
