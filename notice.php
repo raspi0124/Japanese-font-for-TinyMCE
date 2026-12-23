@@ -9,7 +9,7 @@ add_action('admin_init', function () {
 });
 
 /**
- * Sites that already ran 5.00 have seen its notice, so only other sites get the 5.0x notice.
+ * The notice describes the changes in 5.00: not for sites that ran 5.00 (already shown there) or new installs.
  * Run before the 5.00 marker is written: 5.00 wrote tinyjpfont_gutenberg_migrated on its first load.
  */
 function tinyjpfont_record_notice_audience() {
@@ -17,8 +17,14 @@ function tinyjpfont_record_notice_audience() {
     $value = get_option(JapaneseFontTinyMCE::OPT_GUTENBERG_MIGRATED) ? 'seen' : 'show';
     // add_option() overwrites a row another request has just written; INSERT IGNORE keeps the first value.
     global $wpdb;
-    $wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'yes')", 'tinyjpfont_notice_audience', $value));
+    $added = $wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'yes')", 'tinyjpfont_notice_audience', $value));
     wp_cache_delete('alloptions', 'options'); wp_cache_delete('notoptions', 'options'); wp_cache_delete('tinyjpfont_notice_audience', 'options');
+    // Updates never run this hook, even when they reactivate the plugin. A value from an earlier request is kept.
+    if ($added && $value === 'show') { register_activation_hook(__DIR__ . '/japanese-tinymce.php', 'tinyjpfont_notice_new_install'); }
+}
+/** Activated by a user on a site without settings saved before 5.00 (see enable_block_editor_once). */
+function tinyjpfont_notice_new_install() {
+    if (get_option('tinyjpfont_check_noto', null) === null) { update_option('tinyjpfont_notice_audience', 'new'); }
 }
 /** One dismissible announcement per user for the 5.0x release series. */
 function tinyjpfont_show_upgrade_notice() {
@@ -41,7 +47,7 @@ function tinyjpfont_settings_news() {
     if (!tinyjpfont_show_upgrade_notice()) { return; }
     ?>
     <div class="notice notice-info tinyjpfont-news">
-    <p><strong><?php printf(esc_html__('Japanese Font for WordPress %sのお知らせ','japanese-font-for-tinymce'), esc_html(JapaneseFontTinyMCE::VERSION)); ?></strong></p>
+    <p><strong><?php printf(esc_html__('Japanese Font for WordPress %sのお知らせ','japanese-font-for-tinymce'), '5.00'); ?></strong></p>
     <ul class="tinyjpfont-news-list">
     <li><?php esc_html_e('フォント配信先をfonts.raspi0124.devに変更','japanese-font-for-tinymce'); ?></li>
     <li><?php esc_html_e('段落や見出しなどの標準のフォント選択に日本語フォントを追加、フォントライブラリに対応','japanese-font-for-tinymce'); ?></li>
