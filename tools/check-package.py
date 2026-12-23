@@ -40,6 +40,8 @@ def entries(source):
                     continue
                 if not info.filename.startswith(PREFIX):
                     raise SystemExit('entry outside %s: %s' % (PREFIX, info.filename))
+                if info.filename[len(PREFIX):] in files:
+                    raise SystemExit('duplicate entry: %s' % info.filename)
                 files[info.filename[len(PREFIX):]] = hashlib.sha256(z.read(info)).hexdigest()
     if not files:
         raise SystemExit('no files in %s' % source)

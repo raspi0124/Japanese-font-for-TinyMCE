@@ -2,9 +2,17 @@ name: Release
 
 # v<version>        publishes: GitHub Release, then WordPress.org SVN trunk and tags/<version>.
 # dryrun-v<version> rehearses the same steps without a Release and without an SVN commit.
-# Both refuse to continue unless the built files match tools/release-manifests/<version>.sha256,
-# the manifest of the ZIP that was tested. The SVN working copy is prepared by 10up in dry-run
-# mode, checked against the same manifest, and only then committed by this workflow.
+#
+# build     runs npm and hands the ZIP over as an artifact.
+# rehearse  (dryrun-v* only) stops after checking the SVN working copy.
+# publish   (v* only) waits for approval of the wordpress-org environment, then publishes.
+#
+# rehearse and publish start on a new runner, take the tools and the manifest from the tagged
+# commit and check the ZIP again. Every job refuses to continue unless the files match
+# tools/release-manifests/<version>.sha256, the manifest of the ZIP that was tested. The SVN
+# working copy is prepared by 10up in dry-run mode, checked against the same manifest, and only
+# then committed by this workflow. The SVN credentials are given to the commit step only.
+
 on:
   push:
     tags:
@@ -18,40 +26,48 @@ concurrency:
   group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
+env:
+  SLUG: japanese-font-for-tinymce
+  ZIP: .artifacts/japanese-font-wordpress.zip
+
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-    env:
-      SLUG: japanese-font-for-tinymce
-      ZIP: .artifacts/japanese-font-wordpress.zip
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - &checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: gutenjpfont/package-lock.json
-      - run: npm ci && npm run build
+      - run: npm ci --ignore-scripts && npm run build
         working-directory: gutenjpfont
       - run: python3 tools/package.py
-      - name: Resolve version
+      - &version
+        name: Resolve version
         id: version
         run: |
           case "$GITHUB_REF_NAME" in
-            dryrun-v*) version="${GITHUB_REF_NAME#dryrun-v}"; dry=true ;;
-            v*) version="${GITHUB_REF_NAME#v}"; dry=false ;;
+            dryrun-v*) version="${GITHUB_REF_NAME#dryrun-v}" ;;
+            v*) version="${GITHUB_REF_NAME#v}" ;;
             *) echo "::error::unexpected tag $GITHUB_REF_NAME"; exit 1 ;;
           esac
-          printf 'version=%s\ndry=%s\nmanifest=tools/release-manifests/%s.sha256\n' "$version" "$dry" "$version" >> "$GITHUB_OUTPUT"
-          echo "version=$version dry-run=$dry commit=$GITHUB_SHA"
-      - name: Check the package against the tested manifest
+          printf 'version=%s\nmanifest=tools/release-manifests/%s.sha256\n' "$version" "$version" >> "$GITHUB_OUTPUT"
+          echo "version=$version commit=$GITHUB_SHA"
+      - &check-package
+        name: Check the package against the tested manifest
         env:
           VERSION: ${{ steps.version.outputs.version }}
           MANIFEST: ${{ steps.version.outputs.manifest }}
         run: |
           test -f "$MANIFEST" || { echo "::error::$MANIFEST is missing"; exit 1; }
+          # The package is the only file in its folder.
+          test "$(ls -A "$(dirname "$ZIP")")" = "$(basename "$ZIP")"
           sha256sum "$ZIP"
           python3 tools/check-package.py verify "$ZIP" "$MANIFEST"
           rm -rf .wordpress-org-build && mkdir .wordpress-org-build
@@ -61,7 +77,31 @@ jobs:
           test "$(ls -A .wordpress-org-build)" = "$SLUG"
           grep -qxF " * Version: $VERSION" ".wordpress-org-build/$SLUG/japanese-tinymce.php"
           grep -qxF "Stable tag: $VERSION" ".wordpress-org-build/$SLUG/readme.txt"
-      - name: Stop if the SVN tag already exists
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-zip
+          path: ${{ env.ZIP }}
+          if-no-files-found: error
+          # .artifacts is a dot folder.
+          include-hidden-files: true
+
+  rehearse:
+    if: startsWith(github.ref, 'refs/tags/dryrun-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - &download
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-zip
+          path: .artifacts
+      - *version
+      - *check-package
+      - &check-svn-tag
+        name: Stop if the SVN tag already exists
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -72,8 +112,46 @@ jobs:
             200|301) echo "::error::tags/$VERSION already exists. Check it with tools/check-package.py verify-url instead of rerunning."; exit 1 ;;
             *) echo "::error::could not tell whether tags/$VERSION exists"; exit 1 ;;
           esac
+      - &prepare-svn
+        name: Prepare the SVN working copy (10up in dry-run mode, no commit)
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        with:
+          dry-run: true
+        env:
+          BUILD_DIR: .wordpress-org-build/japanese-font-for-tinymce
+          VERSION: ${{ steps.version.outputs.version }}
+          # 10up only checks that these are set. Dry-run mode never sends them.
+          SVN_PASSWORD: unused-in-dry-run
+          SVN_USERNAME: unused-in-dry-run
+      - &check-svn
+        name: Check the SVN working copy against the manifest before committing
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          MANIFEST: ${{ steps.version.outputs.manifest }}
+        run: |
+          cd "$HOME/svn-$SLUG"
+          # Saved first, so that the check below reads the whole output and a failed svn status stops here.
+          svn status > "$RUNNER_TEMP/svn-status.txt"
+          head -200 "$RUNNER_TEMP/svn-status.txt"
+          # Everything on disk must be scheduled: no unversioned, missing, obstructed or conflicted items.
+          if grep -E '^(\?|!|~|C)' "$RUNNER_TEMP/svn-status.txt"; then echo "::error::the SVN working copy has unscheduled changes"; exit 1; fi
+          python3 "$GITHUB_WORKSPACE/tools/check-package.py" verify trunk "$GITHUB_WORKSPACE/$MANIFEST"
+          python3 "$GITHUB_WORKSPACE/tools/check-package.py" verify "tags/$VERSION" "$GITHUB_WORKSPACE/$MANIFEST"
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    environment: wordpress-org
+    permissions:
+      contents: write
+    steps:
+      - *checkout
+      - *download
+      - *version
+      - *check-package
+      - *check-svn-tag
       - name: Create the GitHub Release, or reuse a published one with the same files
-        if: steps.version.outputs.dry == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -100,37 +178,18 @@ jobs:
           [ "$name" = "$VERSION" ] || { echo "::error::Release $GITHUB_REF_NAME is named '$name', expected '$VERSION'"; exit 1; }
           latest=$(gh release list --limit 50 --json tagName,isLatest --jq '.[] | select(.isLatest) | .tagName')
           [ "$latest" = "$GITHUB_REF_NAME" ] || { echo "::error::Latest release is '$latest', expected $GITHUB_REF_NAME"; exit 1; }
-      - name: Prepare the SVN working copy (10up in dry-run mode, no commit)
-        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
-        with:
-          dry-run: true
-        env:
-          BUILD_DIR: .wordpress-org-build/japanese-font-for-tinymce
-          VERSION: ${{ steps.version.outputs.version }}
-          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-      - name: Check the SVN working copy against the manifest before committing
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-          MANIFEST: ${{ steps.version.outputs.manifest }}
-        run: |
-          cd "$HOME/svn-$SLUG"
-          svn status | tee "$RUNNER_TEMP/svn-status.txt" | head -200
-          # Everything on disk must be scheduled: no unversioned, missing, obstructed or conflicted items.
-          if grep -E '^(\?|!|~|C)' "$RUNNER_TEMP/svn-status.txt"; then echo "::error::the SVN working copy has unscheduled changes"; exit 1; fi
-          python3 "$GITHUB_WORKSPACE/tools/check-package.py" verify trunk "$GITHUB_WORKSPACE/$MANIFEST"
-          python3 "$GITHUB_WORKSPACE/tools/check-package.py" verify "tags/$VERSION" "$GITHUB_WORKSPACE/$MANIFEST"
+      - *prepare-svn
+      - *check-svn
       - name: Commit to SVN
-        if: steps.version.outputs.dry == 'false'
         env:
           VERSION: ${{ steps.version.outputs.version }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
         run: |
+          if [ -z "$SVN_USERNAME" ] || [ -z "$SVN_PASSWORD" ]; then echo "::error::SVN_USERNAME or SVN_PASSWORD is not set in the wordpress-org environment"; exit 1; fi
           cd "$HOME/svn-$SLUG"
           svn commit -m "Update to version $VERSION from GitHub" --no-auth-cache --non-interactive --username "$SVN_USERNAME" --password "$SVN_PASSWORD"
       - name: Check the published SVN tag
-        if: steps.version.outputs.dry == 'false'
         env:
           VERSION: ${{ steps.version.outputs.version }}
           MANIFEST: ${{ steps.version.outputs.manifest }}
