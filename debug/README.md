@@ -42,5 +42,5 @@ where large fonts are rejected (stated in `verification/README.md`; not tested h
     UPLOADS_INI=./php-default.ini ./debug/setup.sh
 
 ## Other checks
-- The 5.0x update notice (shown to fresh installs and to sites that did not run 5.00; hidden for 5.00 sites via option `tinyjpfont_notice_audience`) is shown until dismissed (user meta `tinyjpfont_500_notice_dismissed`), so the Classic autosave check runs with the notice visible.
-  Dismiss it with `... cli user meta update 1 tinyjpfont_500_notice_dismissed 1` to see the flow without it.
+- The notice about the changes in 5.00 is for sites updated from an earlier version (option `tinyjpfont_notice_audience` = `show`), so a site made by `setup.sh` does not show it.
+  To run the Classic autosave check with the notice visible: `... cli option update tinyjpfont_notice_audience show`. It stays until dismissed (user meta `tinyjpfont_500_notice_dismissed`).
