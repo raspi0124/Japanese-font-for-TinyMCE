@@ -36,7 +36,8 @@ class JapaneseFontTinyMCE {
         add_action('wp_footer', array($this, 'footer'), 5);
         add_action('enqueue_block_assets', array($this, 'block_assets'));
         add_action('admin_enqueue_scripts', array($this, 'admin_assets'));
-        add_filter('tiny_mce_before_init', array($this, 'load_custom_fonts'));
+        add_filter('mce_css', array($this, 'default_font_css'), 1);
+        add_filter('tiny_mce_before_init', array($this, 'load_custom_fonts'), 10, 2);
         add_filter('tiny_mce_before_init', array($this, 'customize_font_sizes'));
         add_filter('tiny_mce_before_init', array($this, 'custom_tiny_mce_style_formats'));
         add_filter('mce_buttons', array($this, 'buttons'), 20);
@@ -61,7 +62,6 @@ class JapaneseFontTinyMCE {
     }
     public function init() {
         load_plugin_textdomain('japanese-font-for-tinymce', false, dirname(plugin_basename(__FILE__)) . '/languages');
-        if (is_admin()) { $this->add_default_font(); }
     }
     private function style_url() {
         $name = (string) get_option(self::OPT_FONT_MODE, '0') === '1' ? 'addfont_lite.css' : 'addfont.css';
@@ -98,12 +98,14 @@ class JapaneseFontTinyMCE {
         foreach (tinyjpfont_choices((string) get_option(self::OPT_FONT_MODE, '0') === '1') as $font) { $items[] = $font['label'] . '=' . $font['family']; }
         return ';' . implode(';', $items);
     }
-    public function load_custom_fonts($init) {
+    public function load_custom_fonts($init, $editor_id = '') {
         $extended=isset($init['extended_valid_elements']) && is_string($init['extended_valid_elements']) ? $init['extended_valid_elements'] : '';
         $init['extended_valid_elements']=trim($extended . ',tinyjpfontnoto[class]', ',');
         $custom=isset($init['custom_elements']) && is_string($init['custom_elements']) ? $init['custom_elements'] : '';
         $init['custom_elements']=trim($custom . ',~tinyjpfontnoto', ',');
         $urls = empty($init['content_css']) ? array() : explode(',', $init['content_css']);
+        // The Classic block does not use mce_css. It gets the default font on themes that support editor styles.
+        if (is_admin() && $editor_id === 'classic-block' && current_theme_supports('editor-styles')) { $urls[] = $this->default_font_url(); }
         $urls[] = $this->style_url();
         if (function_exists('tinyjpfont_local_face_css')) {
             // WordPress _WP_Editors::_parse_init wraps this in a JS string without escaping it.
@@ -135,10 +137,15 @@ class JapaneseFontTinyMCE {
         if (class_exists('Tinymce_Advanced')) { return $buttons; }
         return array_values(array_unique(array_merge($buttons, array('fontselect','fontsizeselect'))));
     }
-    public function add_default_font() {
+    private function default_font_url() {
         $font = tinyjpfont_font(get_option(self::OPT_DEFAULT_FONT, 'Noto Sans Japanese'));
         if (!$font) { $font = tinyjpfont_font('noto'); }
-        add_editor_style(add_query_arg('fn', rawurlencode($font['family']), plugins_url('default-font-css.php', __FILE__)));
+        return add_query_arg('fn', rawurlencode($font['family']), plugins_url('default-font-css.php', __FILE__));
+    }
+    /** Not add_editor_style(): the block editor would request the URL from the server on every load. */
+    public function default_font_css($urls) {
+        if (!is_admin()) { return $urls; }
+        return ltrim($urls . ',' . $this->default_font_url(), ',');
     }
 }
 new JapaneseFontTinyMCE();
