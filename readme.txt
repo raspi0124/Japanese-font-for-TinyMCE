@@ -4,7 +4,7 @@ Tags: fonts, Japanese, TinyMCE, Gutenberg
 Requires at least: 5.1
 Requires PHP: 5.6
 Tested up to: 7.2
-Stable tag: 5.01
+Stable tag: 5.02
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,7 +45,7 @@ Font files are loaded from fonts.raspi0124.dev (Cloudflare R2). The service rece
 With a Content-Security-Policy, allow https://fonts.raspi0124.dev in font-src, and in connect-src to install fonts through the Font Library.
 
 == Changelog ==
-Version 5.02: Removed CDN mode. The plugin's CSS is always served from your site.
+Version 5.02: Removed CDN mode; the plugin's CSS is always served from your site. Fixed the block editor opening slowly on some servers. New installs no longer show the notice about the changes in 5.00.
 
 Version 5.01: Reworded the update notice and settings screen.
 
@@ -57,5 +57,5 @@ Older versions: [CHANGELOG.md](https://github.com/raspi0124/Japanese-font-for-Ti
 
 == Upgrade Notice ==
 
-= 5.01 =
-Fonts are now delivered from fonts.raspi0124.dev, and block editor support is on by default. If you have set a site-wide font, it also applies to headings, buttons and form fields.
+= 5.02 =
+CDN mode has been removed; the plugin's CSS is always served from your site. If you are updating from a version before 5.00, fonts are now delivered from fonts.raspi0124.dev, block editor support is on by default, and a site-wide font also applies to headings, buttons and form fields.

@@ -33,7 +33,7 @@
 
 2026年12月10日 制定
 
-2026年12月23日 改定
+2026年12月24日 改定
 
 ---
 
@@ -70,4 +70,4 @@ The Service is free. The operator does not guarantee its content or availability
 
 Established: December 10, 2026
 
-Revised: December 23, 2026
+Revised: December 24, 2026
