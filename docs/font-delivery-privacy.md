@@ -7,7 +7,7 @@
 次の場合、ブラウザーが通常送信する情報（IP アドレス、ブラウザーの種類、読み込むファイルの URL、参照元のサイトのアドレスなど）が本サービスに届きます。
 
 - 本プラグインを使ったサイトで、閲覧者が日本語フォントを使ったページを開いたとき。サイトにインストールした書体はそのサイトから読み込まれますが、サイトの設定によっては、インストールした書体も本サービスから読み込まれることがあります。
-- 本プラグインの CDN モードがオンのとき。日本語フォントを使っているかどうかにかかわらず、本プラグインのスタイルシートを本サービスから読み込みます。
+- 本プラグインのバージョン 5.00 または 5.01 で CDN モードがオンのとき。日本語フォントを使っているかどうかにかかわらず、本プラグインのスタイルシートを本サービスから読み込みます。
 - 編集者がエディターで日本語フォントを表示したとき、管理者が設定画面で配信を確認したとき、および書体をサイトにインストールしたとき。
 
 本プラグインは投稿の内容、サイトの設定およびアカウント情報を本サービスに送信しません。本サービスは Cookie を使用しません。
@@ -33,6 +33,8 @@
 
 2026年12月10日 制定
 
+2026年12月23日 改定
+
 ---
 
 ## Privacy Policy (English)
@@ -44,7 +46,7 @@ The font delivery service "fonts.raspi0124.dev" (the "Service") delivers Japanes
 The Service receives what a browser normally sends, such as the IP address, browser type, the URL of the requested file, and the referring site, in the following cases.
 
 - When a visitor opens a page that uses a Japanese font on a site with the Plugin. Fonts installed on the site are loaded from that site, but depending on the site's settings, they may also be loaded from the Service.
-- When the Plugin's CDN mode is on. The Plugin's stylesheet is loaded from the Service whether or not a Japanese font is used.
+- When the Plugin's CDN mode is on in version 5.00 or 5.01. The Plugin's stylesheet is loaded from the Service whether or not a Japanese font is used.
 - When editors display Japanese fonts in the editor, when administrators check delivery on the settings page, and when fonts are installed on the site.
 
 The Plugin does not send post content, site settings, or account data to the Service. The Service does not use cookies.
@@ -67,3 +69,5 @@ The Service is free. The operator does not guarantee its content or availability
 - GitHub: [Issues](https://github.com/raspi0124/Japanese-font-for-TinyMCE/issues)
 
 Established: December 10, 2026
+
+Revised: December 23, 2026

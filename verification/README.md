@@ -32,6 +32,7 @@ Additional browser suites:
 
 - `modern-browser.mjs`: actual standard-font controls on paragraph, heading and button blocks; set `BROWSER=firefox` or `BROWSER=webkit` and `SITE=wp71` for the additional engines.
 - `font-library.mjs`: explicit collection installation and local-only font requests on a fresh public-page context.
+- `bundled-css.mjs`: a site that saved the removed CDN setting as on still gets the plugin's CSS from the site on the public page, Classic editor (including `content_css`), block editor and site editor, and that the font files from fonts.raspi0124.dev answer 200 and load. Runs against one WordPress through WP-CLI (`BASE`, `WP`; see the file header), for example the `debug/` stack.
 - `transform.mjs`: user-selected legacy-block conversion with rich markup retained.
 - `theme-defaults.mjs`: classic/block theme switching, Lite with existing fonts, global/individual priority, and missing-option defaults. Run separately because it temporarily changes options and themes, restoring them in `finally`.
 

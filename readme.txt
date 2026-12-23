@@ -40,11 +40,13 @@ Q ;The site-wide font does not change behind a shared cache
 A ;Include the query string of whole-font-css.php in the cache key, or exclude that file from caching.
 
 == External service and privacy ==
-Font files, and the CSS when CDN mode is on, are loaded from fonts.raspi0124.dev (Cloudflare R2). The service receives ordinary request data such as the visitor's IP address; the plugin sends no post content or settings. Fonts installed through the Font Library are served by your site unless inline styles are blocked. [Privacy policy and terms of use](https://github.com/raspi0124/Japanese-font-for-TinyMCE/blob/dev/docs/font-delivery-privacy.md)
+Font files are loaded from fonts.raspi0124.dev (Cloudflare R2). The service receives ordinary request data such as the visitor's IP address; the plugin sends no post content or settings. Fonts installed through the Font Library are served by your site unless inline styles are blocked. [Privacy policy and terms of use](https://github.com/raspi0124/Japanese-font-for-TinyMCE/blob/dev/docs/font-delivery-privacy.md)
 
-With a Content-Security-Policy, allow https://fonts.raspi0124.dev in font-src, also in style-src when CDN mode is on, and in connect-src to install fonts through the Font Library.
+With a Content-Security-Policy, allow https://fonts.raspi0124.dev in font-src, and in connect-src to install fonts through the Font Library.
 
 == Changelog ==
+Version 5.02: Removed CDN mode. The plugin's CSS is always served from your site.
+
 Version 5.01: Reworded the update notice and settings screen.
 
 Version 5.00: Moved font delivery to fonts.raspi0124.dev, added Japanese fonts to the block editor's font menu and the Font Library, and fixed editor and site-wide font bugs. Block editor support is now on by default.

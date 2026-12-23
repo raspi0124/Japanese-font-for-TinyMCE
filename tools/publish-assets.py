@@ -9,7 +9,6 @@ if not env.get('CLOUDFLARE_API_TOKEN') and tokenfile.exists():env['CLOUDFLARE_AP
 env['CLOUDFLARE_ACCOUNT_ID']='4de47e1e6d5c52a5283c707576ddea26'
 manifest=json.loads((ROOT/'assets/fonts.json').read_text())
 items=[(ROOT/'.artifacts/fonts'/f['file'],'v1/fonts/'+f['file'],'font/'+pathlib.Path(f['file']).suffix[1:]) for f in manifest]
-items += [(ROOT/name,'v1/css/3/'+name,'text/css; charset=utf-8') for name in ['addfont.css','addfont_lite.css']]
 items += [(ROOT/'LICENCE.txt','v1/LICENSE.txt','text/plain; charset=utf-8')]
 items += [(p,'v1/licenses/'+p.name,'text/plain; charset=utf-8') for p in (ROOT/'licenses').iterdir() if p.is_file()]
 def upload(item):
