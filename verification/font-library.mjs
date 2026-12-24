@@ -1,11 +1,11 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'@playwright/test');const b=await chromium.launch({args:['--no-sandbox']});const rows=[];
-for(const site of JSON.parse(fs.readFileSync('.verification/matrix.json')).filter(s=>['wp65','wp69','wp71'].includes(s.name)&&(!process.env.SITE||process.env.SITE===s.name))){
+for(const site of JSON.parse(fs.readFileSync('.verification/matrix.json')).filter(s=>parseFloat(s.wordpress)>=6.5&&(!process.env.SITE||process.env.SITE===s.name))){
  const ctx=await b.newContext({storageState:'.verification/'+site.name+'-auth.json',viewport:{width:1440,height:1100}});const p=await ctx.newPage();p.setDefaultTimeout(20000);const r={site:site.name,requests:[]};p.on('response',async res=>{if(res.url().includes('font-')&&res.status()>=400)console.log('HTTP',res.status(),res.url(),await res.text())});
  const base='http://localhost:'+site.port;
  try{
- console.log(site.name,'OPEN');await p.goto(base+'/wp-admin/'+(site.name==='wp71'?'font-library.php':'site-editor.php?path=%2Fwp_global_styles&canvas=edit'));
- if(site.name!=='wp71'){
+ console.log(site.name,'OPEN');await p.goto(base+'/wp-admin/'+(parseFloat(site.wordpress)>=7.1?'font-library.php':'site-editor.php?path=%2Fwp_global_styles&canvas=edit'));
+ if(parseFloat(site.wordpress)<7.1){
  await p.waitForTimeout(1500);const close=p.locator('.components-modal__frame').getByRole('button',{name:/Close/});if(await close.count())await close.first().click();const start=p.getByRole('button',{name:'Get started',exact:true});if(await start.count())await start.click();await p.getByRole('button',{name:'Styles',exact:true}).click();const tour=p.locator('.components-modal__frame').getByRole('button',{name:'Close',exact:true});if(await tour.count())await tour.click();await p.getByText('Typography',{exact:true}).click();await p.getByRole('button',{name:'Manage fonts',exact:true}).click();
  }
  console.log('LIBRARY');await p.getByRole('tab',{name:'日本語フォント',exact:true}).click();await p.getByRole('button',{name:/ほのか丸ゴシック/}).click();console.log('FONT');const all=p.getByRole('checkbox',{name:'Select all',exact:true});if(await all.count()&&await all.isEnabled())await all.check();else{const last=p.getByRole('checkbox').last();if(await last.count()&&await last.isEnabled())await last.check();}
