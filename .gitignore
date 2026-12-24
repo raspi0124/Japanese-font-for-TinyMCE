@@ -6,3 +6,4 @@ gutenjpfont/yarn.lock
 .artifacts/
 .verification/
 __pycache__/
+verification/node_modules/
